@@ -1586,11 +1586,6 @@ shouldEditTableColumn:(NSTableColumn *)aTableColumn
       showAlertNoPermission([FSNode class], [ednode parentName]);
       CLEAREDITING;
     }
-  else if ([ednode isSubnodeOfPath: [desktopApp trashPath]])
-    {
-      showAlertInRecycler([FSNode class]);
-      CLEAREDITING;
-    }
   else
     {
       NSString *newname = [nameEditor stringValue];
@@ -1935,7 +1930,6 @@ shouldEditTableColumn:(NSTableColumn *)aTableColumn
       NSString *source;
       NSMutableArray *files;
       NSMutableDictionary *opDict;
-      NSString *trashPath;
       NSUInteger i;
 
       sourceDragMask = [sender draggingSourceOperationMask];
@@ -1977,14 +1971,6 @@ shouldEditTableColumn:(NSTableColumn *)aTableColumn
 
       source = [[sourcePaths objectAtIndex: 0] stringByDeletingLastPathComponent];
 
-      trashPath = [desktopApp trashPath];
-
-      if ([source isEqual: trashPath])
-        {
-          operation = @"GWorkspaceRecycleOutOperation";
-        }
-
-      else
         {
           if (sourceDragMask & NSDragOperationMove)
             {
@@ -2386,16 +2372,6 @@ shouldEditTableColumn:(NSTableColumn *)aTableColumn
       return NSDragOperationNone;
     }
 
-  if ([node isDirectory])
-    {
-      id <DesktopApplication> desktopApp = [dataSource desktopApp];
-
-      if ([node isSubnodeOfPath: [desktopApp trashPath]])
-	{
-	  return NSDragOperationNone;
-	}
-    }
-
   pb = [sender draggingPasteboard];
 
   if ([[pb types] containsObject: NSFilenamesPboardType])
@@ -2518,7 +2494,6 @@ shouldEditTableColumn:(NSTableColumn *)aTableColumn
   NSString *operation, *source;
   NSMutableArray *files;
   NSMutableDictionary *opDict;
-  NSString *trashPath;
   NSUInteger i;
 
   if ([[pb types] containsObject: @"GWRemoteFilenamesPboardType"])
@@ -2543,13 +2518,6 @@ shouldEditTableColumn:(NSTableColumn *)aTableColumn
 
   source = [[sourcePaths objectAtIndex: 0] stringByDeletingLastPathComponent];
 
-  trashPath = [desktopApp trashPath];
-
-  if ([source isEqual: trashPath])
-    {
-      operation = @"GWorkspaceRecycleOutOperation";
-    }
-  else
     {
       if (sourceDragMask == NSDragOperationCopy)
 	{

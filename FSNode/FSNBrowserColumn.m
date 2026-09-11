@@ -1261,14 +1261,6 @@ static id <DesktopApplication> desktopApp = nil;
       return NSDragOperationNone;
     }
 
-  if ([shownNode isDirectory])
-    {
-      if ([shownNode isSubnodeOfPath: [desktopApp trashPath]])
-	{
-	  return NSDragOperationNone;
-	}
-    }
-
   pb = [sender draggingPasteboard];
 
   if (pb && [[pb types] containsObject: NSFilenamesPboardType])
@@ -1433,7 +1425,6 @@ static id <DesktopApplication> desktopApp = nil;
   NSString *source;
   NSMutableArray *files;
   NSMutableDictionary *opDict;
-  NSString *trashPath;
   NSUInteger i;
 
   isDragTarget = NO;
@@ -1467,13 +1458,6 @@ static id <DesktopApplication> desktopApp = nil;
 
   source = [[sourcePaths objectAtIndex: 0] stringByDeletingLastPathComponent];
 
-  trashPath = [desktopApp trashPath];
-
-  if ([source isEqual: trashPath])
-    {
-      operation = @"GWorkspaceRecycleOutOperation";
-    }
-  else
     {
       if (sourceDragMask & NSDragOperationMove)
 	{
@@ -1526,14 +1510,6 @@ static id <DesktopApplication> desktopApp = nil;
       || (([node isWritable] == NO) && ([node isApplication] == NO)))
     {
       return NSDragOperationNone;
-    }
-
-  if ([node isDirectory])
-    {
-      if ([node isSubnodeOfPath: [desktopApp trashPath]])
-	{
-	  return NSDragOperationNone;
-	}
     }
 
   sourcePaths = nil;
@@ -1677,7 +1653,6 @@ static id <DesktopApplication> desktopApp = nil;
   NSString *source;
   NSMutableArray *files;
   NSMutableDictionary *opDict;
-  NSString *trashPath;
   NSUInteger i;
 
   operation = nil;
@@ -1714,13 +1689,7 @@ static id <DesktopApplication> desktopApp = nil;
   if ([node isApplication] == NO)
     {
       source = [[sourcePaths objectAtIndex: 0] stringByDeletingLastPathComponent];
-      trashPath = [desktopApp trashPath];
 
-      if ([source isEqual: trashPath])
-	{
-	  operation = @"GWorkspaceRecycleOutOperation";
-	}
-      else
 	{
 	  if (sourceDragMask & NSDragOperationMove)
 	    {

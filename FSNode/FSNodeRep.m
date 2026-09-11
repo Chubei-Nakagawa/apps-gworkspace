@@ -99,10 +99,6 @@ static FSNodeRep *shared = nil;
 {
   [multipleSelIcon release];
   multipleSelIcon = [[NSImage imageNamed:NSImageNameMultipleDocuments] retain];
-  [trashIcon release];
-  trashIcon = [[NSImage imageNamed:NSImageNameTrashEmpty] retain];
-  [trashFullIcon retain];
-  trashFullIcon = [[NSImage imageNamed:NSImageNameTrashFull] retain];
 }
 
 - (id)initSharedInstance
@@ -279,8 +275,6 @@ static FSNodeRep *shared = nil;
   RELEASE (openFolderIcon);
   RELEASE (hardDiskIcon);
   RELEASE (openHardDiskIcon);
-  RELEASE (trashIcon);
-  RELEASE (trashFullIcon);
         
   [super dealloc];
 }

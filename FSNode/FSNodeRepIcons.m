@@ -380,28 +380,6 @@ static unsigned char darkerLUT[256] = {
 }
 
 
-- (NSImage *)trashIconOfSize:(int)size
-{
-  NSSize icnsize = [trashIcon size];
-
-  if ((icnsize.width > size) || (icnsize.height > size)) {
-    return [self resizedIcon: trashIcon ofSize: size];
-  }  
-  
-  return trashIcon;
-}
-
-- (NSImage *)trashFullIconOfSize:(int)size
-{
-  NSSize icnsize = [trashFullIcon size];
-
-  if ((icnsize.width > size) || (icnsize.height > size)) {
-    return [self resizedIcon: trashFullIcon ofSize: size];
-  }  
-  
-  return trashFullIcon;
-}
-
 - (NSBezierPath *)highlightPathOfSize:(NSSize)size
 {
   NSSize intsize = NSMakeSize(ceil(size.width), ceil(size.height));

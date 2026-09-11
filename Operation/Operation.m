@@ -101,9 +101,7 @@
       || [operation isEqual: NSWorkspaceCopyOperation]
       || [operation isEqual: NSWorkspaceLinkOperation]
       || [operation isEqual: NSWorkspaceDuplicateOperation]
-      || [operation isEqual: NSWorkspaceRecycleOperation]
-      || [operation isEqual: NSWorkspaceDestroyOperation] 
-      || [operation isEqual: @"GWorkspaceRecycleOutOperation"])
+      || [operation isEqual: NSWorkspaceDestroyOperation])
     {
       opbase = source;
     }
@@ -119,13 +117,10 @@
     }
   
   action = MOVE;
-  if ([operation isEqual: NSWorkspaceMoveOperation]
-      || [operation isEqual: NSWorkspaceRecycleOperation]
-      || [operation isEqual: @"GWorkspaceRecycleOutOperation"])
+  if ([operation isEqual: NSWorkspaceMoveOperation])
     {    
       action = MOVE;
-    } else if ([operation isEqual: NSWorkspaceDestroyOperation] 
-	       || [operation isEqual: @"GWorkspaceEmptyRecyclerOperation"])
+    } else if ([operation isEqual: NSWorkspaceDestroyOperation])
     {
       action = DESTROY;
     } else if ([operation isEqual: NSWorkspaceCopyOperation] 
@@ -256,9 +251,7 @@
     path = [path stringByDeletingLastPathComponent];
   }
 
-  if ([optype isEqual: NSWorkspaceMoveOperation]
-                    || [optype isEqual: NSWorkspaceRecycleOperation]
-                    || [optype isEqual: @"GWorkspaceRecycleOutOperation"]) {
+  if ([optype isEqual: NSWorkspaceMoveOperation]) {
     //
     // source
     //
@@ -317,8 +310,7 @@
     }
   }
 
-  if ([optype isEqual: NSWorkspaceDestroyOperation]
-            || [optype isEqual: @"GWorkspaceEmptyRecyclerOperation"]) {
+  if ([optype isEqual: NSWorkspaceDestroyOperation]) {
     //             
     // destination
     //
@@ -456,9 +448,7 @@
   else
     {
       if ([operation isEqual: NSWorkspaceMoveOperation]
-          || [operation isEqual: NSWorkspaceRecycleOperation]
           || [operation isEqual: NSWorkspaceDestroyOperation] 
-          || [operation isEqual: @"GWorkspaceRecycleOutOperation"]
           || [operation isEqual: @"GWorkspaceRenameOperation"])
         {
           if (isDir)

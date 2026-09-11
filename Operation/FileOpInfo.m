@@ -252,31 +252,6 @@ static NSString *nibName = @"FileOperationWin";
           msg2 = NSLocalizedString(@"\nto: ", @"");
           msg = [NSString stringWithFormat: @"%@%@%@%@?", msg1, source, msg2, destination];
         }
-      else if ([type isEqual: NSWorkspaceRecycleOperation])
-        {
-          title = NSLocalizedString(@"Recycler", @"");
-          msg1 = [NSString stringWithFormat: @"%@ %@ %@: ", 
-                           NSLocalizedString(@"Move", @""), 
-                           items, 
-                           NSLocalizedString(@"from", @"")];
-          msg2 = NSLocalizedString(@"\nto the Recycler", @"");
-          msg = [NSString stringWithFormat: @"%@%@%@?", msg1, source, msg2];
-        }
-      else if ([type isEqual: @"GWorkspaceRecycleOutOperation"])
-        {
-          title = NSLocalizedString(@"Recycler", @"");
-          msg1 = [NSString stringWithFormat: @"%@ %@ %@ ", 
-                           NSLocalizedString(@"Move", @""), 
-                           items, 
-                           NSLocalizedString(@"from the Recycler", @"")];
-          msg2 = NSLocalizedString(@"\nto: ", @"");
-          msg = [NSString stringWithFormat: @"%@%@%@?", msg1, msg2, destination];
-        }
-      else if ([type isEqual: @"GWorkspaceEmptyRecyclerOperation"])
-        {
-          title = NSLocalizedString(@"Recycler", @"");
-          msg = NSLocalizedString(@"Empty the Recycler?", @"");
-        }
       else if ([type isEqual: NSWorkspaceDestroyOperation])
         {
           title = NSLocalizedString(@"Delete", @"");
@@ -475,30 +450,6 @@ static NSString *nibName = @"FileOperationWin";
 	[toLabel setStringValue: @""];
 	[toField setStringValue: @""];
       }
-    else if ([type isEqual: NSWorkspaceRecycleOperation])
-      {
-	[win setTitle: NSLocalizedString(@"Move", @"")];
-	[fromLabel setStringValue: NSLocalizedString(@"From:", @"")];
-	[fromField setStringValue: relativePathFittingInField(fromField, source)];
-	[toLabel setStringValue: NSLocalizedString(@"To:", @"")];
-	[toField setStringValue: NSLocalizedString(@"the Recycler", @"")];
-      }
-    else if ([type isEqual: @"GWorkspaceRecycleOutOperation"])
-      {
-	[win setTitle: NSLocalizedString(@"Move", @"")];
-	[fromLabel setStringValue: NSLocalizedString(@"From:", @"")];
-	[fromField setStringValue: NSLocalizedString(@"the Recycler", @"")];
-	[toLabel setStringValue: NSLocalizedString(@"To:", @"")];
-	[toField setStringValue: relativePathFittingInField(fromField, destination)];
-      }
-    else if ([type isEqual: @"GWorkspaceEmptyRecyclerOperation"])
-      {
-	[win setTitle: NSLocalizedString(@"Destroy", @"")];
-	[fromLabel setStringValue: NSLocalizedString(@"In:", @"")];
-	[fromField setStringValue: NSLocalizedString(@"the Recycler", @"")];
-	[toLabel setStringValue: @""];
-	[toField setStringValue: @""];
-      }
 
     [progInd setIndeterminate: YES];
     [progInd startAnimation: self];
@@ -641,16 +592,6 @@ static NSString *nibName = @"FileOperationWin";
             {
               msg = @"Some items have the same name;\ndo you want to replace them?";
               title = @"Link";
-            }
-          else if ([type isEqual: NSWorkspaceRecycleOperation])
-            {
-              msg = @"Some items have the same name;\ndo you want to replace them?";
-              title = @"Recycle";
-            }
-          else if ([type isEqual: @"GWorkspaceRecycleOutOperation"])
-            {
-              msg = @"Some items have the same name;\ndo you want to replace them?";
-              title = @"Recycle";
             }
       
           result = NSRunAlertPanel(NSLocalizedString(title, @""),							 NSLocalizedString(msg, @""),
@@ -896,15 +837,12 @@ shouldMakeNewConnection:(NSConnection*)newConn
     {
       if (([operation isEqual: NSWorkspaceMoveOperation]) 
           || ([operation isEqual: NSWorkspaceCopyOperation])
-          || ([operation isEqual: NSWorkspaceLinkOperation])
-          || ([operation isEqual: @"GWorkspaceRecycleOutOperation"]))
+          || ([operation isEqual: NSWorkspaceLinkOperation]))
         {
           return YES;
         }
       else if (([operation isEqual: NSWorkspaceDestroyOperation]) 
-               || ([operation isEqual: NSWorkspaceDuplicateOperation])
-               || ([operation isEqual: NSWorkspaceRecycleOperation])
-               || ([operation isEqual: @"GWorkspaceEmptyRecyclerOperation"]))
+               || ([operation isEqual: NSWorkspaceDuplicateOperation]))
         {
           return NO;
         } 
@@ -1005,8 +943,7 @@ shouldMakeNewConnection:(NSConnection*)newConn
 {
   canupdate = YES; 
 
-  if ([operation isEqual: NSWorkspaceMoveOperation]
-      || [operation isEqual: @"GWorkspaceRecycleOutOperation"])
+  if ([operation isEqual: NSWorkspaceMoveOperation])
     {
       [self doMove];
     }
@@ -1018,18 +955,13 @@ shouldMakeNewConnection:(NSConnection*)newConn
     {
       [self doLink];
     }
-  else if ([operation isEqual: NSWorkspaceDestroyOperation]
-	   || [operation isEqual: @"GWorkspaceEmptyRecyclerOperation"])
+  else if ([operation isEqual: NSWorkspaceDestroyOperation])
     {
       [self doRemove];
     }
   else if ([operation isEqual: NSWorkspaceDuplicateOperation])
     {
       [self doDuplicate];
-    }
-  else if ([operation isEqual: NSWorkspaceRecycleOperation])
-    {
-      [self doTrash];
     }
   else if ([operation isEqual: @"GWorkspaceRenameOperation"])
     {
@@ -1323,84 +1255,6 @@ filename = [fileinfo objectForKey: @"name"];
   [fileOp sendDidChangeNotification];
   [fileOp endOperation];
   [fileOp cleanUpExecutor];
-}
-
-- (void)doTrash
-{
-  NSString *copystr = NSLocalizedString(@"_copy", @"");
-  NSString *srcpath;
-  NSString *destpath;
-  NSString *newname;
-  NSString *ntmp;
-
-  while (1)
-    {
-      CHECK_DONE;      
-      GET_FILENAME;  
-      
-    newname = [NSString stringWithString: filename];
-    srcpath = [source stringByAppendingPathComponent: filename];
-    destpath = [destination stringByAppendingPathComponent: newname];
-    
-    if ([fm fileExistsAtPath: destpath]) {
-      NSString *ext = [filename pathExtension]; 
-      NSString *base = [filename stringByDeletingPathExtension]; 
-      NSUInteger count = 1;
-      
-	    while (1) {
-        if (count == 1) {
-          ntmp = [NSString stringWithFormat: @"%@%@", base, copystr];
-          if ([ext length]) {
-            ntmp = [ntmp stringByAppendingPathExtension: ext];
-          }
-        } else {
-          ntmp = [NSString stringWithFormat: @"%@%@%lu", base, copystr, (unsigned long)count];
-          if ([ext length]) {
-            ntmp = [ntmp stringByAppendingPathExtension: ext];
-          }
-        }
-
-		    destpath = [destination stringByAppendingPathComponent: ntmp];
-
-		    if ([fm fileExistsAtPath: destpath] == NO) {
-          newname = ntmp;
-			    break;
-        } else {
-          count++;
-        }
-	    }
-    }
-
-	  if ([fm movePath: srcpath toPath: destpath handler: self]) {
-      [procfiles addObject: newname];	
-      
-    } else {
-      /* check for broken symlink */
-      NSDictionary *attributes = [fm fileAttributesAtPath: srcpath traverseLink: NO];
-    
-      if (attributes && ([attributes fileType] == NSFileTypeSymbolicLink)
-                                  && ([fm fileExistsAtPath: srcpath] == NO)) {
-        if ([fm copyPath: srcpath toPath: destpath handler: self]
-                          && [fm removeFileAtPath: srcpath handler: self]) {
-          [procfiles addObject: newname];
-        }
-      }
-    }
-    
-	  [files removeObject: fileinfo];	 
-    RELEASE (fileinfo);  
-  }
-
-  [fileOp sendDidChangeNotification];
-  if (([files count] == 0) || stopped)
-    {
-      [fileOp endOperation];
-    }
-  else if (paused)
-    {
-      [fileOp removeProcessedFiles];
-    }
-  [fileOp cleanUpExecutor];                                         
 }
 
 - (BOOL)removeExisting:(NSDictionary *)info

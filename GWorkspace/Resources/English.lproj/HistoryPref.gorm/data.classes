@@ -8,17 +8,4 @@
 	);
 	Super = NSObject;
     };
-    HistoryPref = {
-	Actions = (
-	    "stepperAction:"
-	);
-	Outlets = (
-	    win,
-	    prefbox,
-	    cacheBox,
-	    cacheField,
-	    stepper
-	);
-	Super = NSObject;
-    };
 }

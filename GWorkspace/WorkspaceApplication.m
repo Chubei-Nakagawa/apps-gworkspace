@@ -35,7 +35,6 @@
 #import "GWorkspace.h"
 #import "GWDesktopManager.h"
 #import "Dock.h"
-#import "GWViewersManager.h"
 #import "Operation.h"
 #import "StartAppWin.h"
 
@@ -61,8 +60,6 @@
       else
 	NSLog(@"performFileOperation: source is nil");
 
-      if (destination == nil && [operation isEqualToString:NSWorkspaceRecycleOperation])
-	destination = [self trashPath];
       if (destination != nil)
 	[opdict setObject: destination forKey: @"destination"];
 
@@ -107,7 +104,6 @@
         return NO;
       }
     
-      [vwrsManager selectRepOfNode: node inViewerWithBaseNode: base];
       return YES;
     }
   }

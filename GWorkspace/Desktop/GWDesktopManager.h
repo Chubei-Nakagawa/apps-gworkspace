@@ -53,8 +53,6 @@ typedef enum DockPosition {
   
   NSRect dockReservedFrame;
   NSRect macmenuReservedFrame;
-  NSRect tshelfReservedFrame;
-  NSRect tshelfActivateFrame;
   
   GWorkspace *gworkspace;
   FSNodeRep *fsnodeRep;
@@ -67,8 +65,6 @@ typedef enum DockPosition {
 + (GWDesktopManager *)desktopManager;
 
 - (void)activateDesktop;
-
-- (void)deactivateDesktop;
 
 - (BOOL)isActive;
 
@@ -104,32 +100,16 @@ typedef enum DockPosition {
 
 - (NSRect)dockReservedFrame;
 
-- (NSRect)tshelfReservedFrame;
-
-- (NSRect)tshelfActivateFrame;
-
-- (NSImage *)tabbedShelfBackground;
-
-- (void)mouseEnteredTShelfActivateFrame;
-
-- (void)mouseExitedTShelfActiveFrame;
-
 - (void)deselectAllIcons;
 
 - (void)addWatcherForPath:(NSString *)path;
 
 - (void)removeWatcherForPath:(NSString *)path;
 
-- (void)showRootViewer;
-
 - (BOOL)selectFile:(NSString *)fullPath
 inFileViewerRootedAtPath:(NSString *)rootFullpath;
 
 - (void)performFileOperation:(NSDictionary *)opinfo;
-                      
-- (NSString *)trashPath;
-
-- (void)moveToTrash;
 
 - (void)checkNewRemovableMedia;
 
@@ -176,8 +156,6 @@ inFileViewerRootedAtPath:(NSString *)rootFullpath;
 - (void)newFolder;
 - (void)newFile;
 - (void)duplicateFiles;
-- (void)recycleFiles;
-- (void)emptyTrash;
 - (void)deleteFiles;
 - (void)setShownType:(id)sender;
 - (void)setExtendedShownType:(id)sender;

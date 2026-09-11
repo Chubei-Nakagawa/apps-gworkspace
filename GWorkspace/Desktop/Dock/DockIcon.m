@@ -42,7 +42,6 @@
   RELEASE (highlightColor);
   RELEASE (darkerColor);
   RELEASE (highlightImage);
-  RELEASE (trashFullIcon);
   RELEASE (dragIcon);
   
   [super dealloc];
@@ -107,54 +106,9 @@
   return isWsIcon;
 }
 
-- (void)setTrashIcon:(BOOL)value
-{
-  if (value != isTrashIcon) {
-    isTrashIcon = value;
-
-    if (isTrashIcon) {
-      NSArray *subNodes;
-      NSUInteger i, count;
-
-      ASSIGN (icon, [fsnodeRep trashIconOfSize: ceil(icnBounds.size.width)]);
-      ASSIGN (trashFullIcon, [fsnodeRep trashFullIconOfSize: ceil(icnBounds.size.width)]);
-      
-      subNodes = [node subNodes];
-      count = [subNodes count];
-      
-      for (i = 0; i < [subNodes count]; i++) {
-        if ([[subNodes objectAtIndex: i] isReserved]) {
-          count --;
-        }
-      }
-      
-      [self setTrashFull: !(count == 0)];
-    
-    } else {
-      ASSIGN (icon, [fsnodeRep iconOfSize: ceil(icnBounds.size.width) 
-                                  forNode: node]);
-    }
-  }
-  
-  if (isTrashIcon) {
-    [self removeAllToolTips];
-  }  
-}
-
-- (void)setTrashFull:(BOOL)value
-{
-  trashFull = value;
-  [self setNeedsDisplay: YES];
-}
-
-- (BOOL)isTrashIcon
-{
-  return isTrashIcon;
-}
-
 - (BOOL)isSpecialIcon
 {
-  return (isWsIcon || isTrashIcon);
+  return isWsIcon;
 }
 
 - (void)setDocked:(BOOL)value
@@ -255,13 +209,8 @@
 - (void)setIconSize:(int)isize
 {
   icnBounds = NSMakeRect(0, 0, isize, isize);
-  if (isTrashIcon) {
-    ASSIGN (icon, [fsnodeRep trashIconOfSize: ceil(icnBounds.size.width)]);
-    ASSIGN (trashFullIcon, [fsnodeRep trashFullIconOfSize: ceil(icnBounds.size.width)]);
-  } else {
-    ASSIGN (icon, [fsnodeRep iconOfSize: ceil(icnBounds.size.width) 
-                                forNode: node]);
-  }
+  ASSIGN (icon, [fsnodeRep iconOfSize: ceil(icnBounds.size.width) 
+                              forNode: node]);
   hlightRect.size.width = ceil(isize / 3 * 4);
   hlightRect.size.height = ceil(hlightRect.size.width * [fsnodeRep highlightHeightFactor]);
   if ((hlightRect.size.height - isize) < 4) {
@@ -284,12 +233,6 @@
       } else {
         [[GWorkspace gworkspace] activateAppWithPath: [node path] andName: appName];
       }
-    } else if (isWsIcon) {
-      [[GWDesktopManager desktopManager] showRootViewer];
-    
-    } else if (isTrashIcon) {
-      NSString *path = [node path];
-      [[GWDesktopManager desktopManager] selectFile: path inFileViewerRootedAtPath: path];
     }
   }
 }
@@ -477,17 +420,9 @@ x += 6; \
   }
   
   if (isDndSourceIcon == NO) {
-    if (isTrashIcon == NO) {
-      [icon compositeToPoint: icnPoint operation: NSCompositeSourceOver];
-    } else {
-      if (trashFull) {
-        [trashFullIcon compositeToPoint: icnPoint operation: NSCompositeSourceOver];
-      } else {
-        [icon compositeToPoint: icnPoint operation: NSCompositeSourceOver];
-      }
-    }
+    [icon compositeToPoint: icnPoint operation: NSCompositeSourceOver];
     
-    if ((isWsIcon == NO) && (isTrashIcon == NO)) { 
+    if ((isWsIcon == NO)) { 
       if (apphidden) {
         DRAWDOT (darkerColor, [NSColor whiteColor], NSMakePoint(4, 2));
       } else if (launched == NO) {
@@ -514,31 +449,6 @@ x += 6; \
     [self select]; 
     return YES;
     
-  } else if (isTrashIcon) {
-    NSString *fromPath = [[paths objectAtIndex: 0] stringByDeletingLastPathComponent];
-    BOOL accept = YES;
-    
-    if ([fromPath isEqual: [[GWDesktopManager desktopManager] trashPath]] == NO) {
-      NSArray *vpaths = [ws mountedLocalVolumePaths];
-    
-      for (i = 0; i < [paths count]; i++) {
-        NSString *path = [paths objectAtIndex: i];
-
-        if (([vpaths containsObject: path] == NO)
-                          && ([fm isWritableFileAtPath: path] == NO)) {
-          accept = NO;
-          break;
-        }
-      }
-    } else {
-      accept = NO;
-    }
-      
-    if (accept) {
-      [self select];
-    }
-  
-    return accept;
   }
 
   return NO;
@@ -575,61 +485,6 @@ x += 6; \
               NS_ENDHANDLER  
              }
         } 
-    }
-  else if (isTrashIcon) // FIXME this is largely similar to RecyclerIcon ####
-    {
-      NSArray *vpaths = [ws mountedLocalVolumePaths];
-      NSMutableArray *files = [NSMutableArray array];
-      NSMutableArray *umountPaths = [NSMutableArray array];
-      NSMutableDictionary *opinfo = [NSMutableDictionary dictionary];
-      
-      for (i = 0; i < [paths count]; i++)
-        {
-          NSString *srcpath = [paths objectAtIndex: i];
-          
-          if ([vpaths containsObject: srcpath])
-            {
-              [umountPaths addObject: srcpath];
-            }
-          else
-            {
-              [files addObject: [srcpath lastPathComponent]];
-            }
-        }
-      
-    for (i = 0; i < [umountPaths count]; i++)
-      {
-        NSString *umpath = [umountPaths objectAtIndex: i];
-        
-        if (![ws unmountAndEjectDeviceAtPath: umpath])
-          {
-	    NSString *err = NSLocalizedString(@"Error", @"");
-	    NSString *msg = NSLocalizedString(@"You are not allowed to umount\n", @"");
-	    NSString *buttstr = NSLocalizedString(@"Continue", @"");
-            NSRunAlertPanel(err, [NSString stringWithFormat: @"%@ \"%@\"!\n", msg, umpath], buttstr, nil, nil);
-	    [[GWDesktopManager desktopManager] unlockVolumeAtPath:umpath];
-          }
-      }
-    
-    if ([files count])
-      {
-        NSString *fromPath = [[paths objectAtIndex: 0] stringByDeletingLastPathComponent];
-        
-        if ([fm isWritableFileAtPath: fromPath] == NO) {
-          NSString *err = NSLocalizedString(@"Error", @"");
-          NSString *msg = NSLocalizedString(@"You do not have write permission\nfor", @"");
-          NSString *buttstr = NSLocalizedString(@"Continue", @"");
-          NSRunAlertPanel(err, [NSString stringWithFormat: @"%@ \"%@\"!\n", msg, fromPath], buttstr, nil, nil);   
-          return;
-        }
-        
-        [opinfo setObject: NSWorkspaceRecycleOperation forKey: @"operation"];
-        [opinfo setObject: fromPath forKey: @"source"];
-        [opinfo setObject: [node path] forKey: @"destination"];
-        [opinfo setObject: files forKey: @"files"];
-        
-        [[GWDesktopManager desktopManager] performFileOperation: opinfo];
-      }
     }
 }
 
