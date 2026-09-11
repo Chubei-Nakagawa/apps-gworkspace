@@ -1442,14 +1442,6 @@ static NSImage *branchImage;
       return NSDragOperationNone;
     }
 
-  if ([node isDirectory])
-    {
-      if ([node isSubnodeOfPath: [desktopApp trashPath]])
-	{
-	  return NSDragOperationNone;
-	}
-    }
-
   if ([node isPackage] && ([node isApplication] == NO))
     {
       if ([container respondsToSelector: @selector(baseNode)])
@@ -1743,7 +1735,6 @@ static NSImage *branchImage;
   NSString *source;
   NSMutableArray *files;
   NSMutableDictionary *opDict;
-  NSString *trashPath;
   NSUInteger i;
 
   isDragTarget = NO;
@@ -1793,13 +1784,6 @@ static NSImage *branchImage;
   if (([node isApplication] == NO) || onApplication)
     {
       source = [[sourcePaths objectAtIndex: 0] stringByDeletingLastPathComponent];
-      trashPath = [desktopApp trashPath];
-
-      if ([source isEqual: trashPath])
-	{
-	  operation = @"GWorkspaceRecycleOutOperation";
-	}
-      else
 	{
 	  if (sourceDragMask & NSDragOperationMove)
 	    {

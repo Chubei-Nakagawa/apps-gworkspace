@@ -217,17 +217,6 @@
 "Background" = "Segundo Plano"; 
 
 
-/* ----------------------- Finder strings --------------------------- *\
-
-/* Finder.m */
-
-"Finder" = "Localizador";
-"Find items with names that match" = "Localizar items com o nome contendo";
-"Find items with contents that match" = "Localizar item contendo a string";
-"No selection!" = "Sem seleção!";
-"No arguments!" = "Sem argumentos!";
-
-
 /* ----------------------- Preference strings --------------------------- */
 
 /* PreferencesWin.m */

@@ -51,13 +51,6 @@
          "Viewer" = "Visor";
            
 "Tools" = "Herramientas";
-        "Inspectors" = "Inspectores";
-                "Show Inspectors" = "Mostrar inspectores";
-                "Attributes" = "Atributos";
-                "Contents" = "Contenidos";
-                "Tools" = "Herramientas";
-                "Annotations" = "Anotaciones";
-        "Finder" = "Buscador";
         "Terminal" = "Terminal";
         "Run..." = "Ejecutar...";
         "History" = "Historial";
@@ -68,7 +61,6 @@
         "Hide Desktop" = "Ocultar Escritorio";
         "Show Recycler" = "Mostrar Papelera";
         "Hide Recycler" = "Ocultar Papelera";
-        "Check for disks" = "Verificar discos";
         
 "Windows" = "Ventanas";
         "Arrange in Front" = "Traer al frente";

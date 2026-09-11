@@ -35,9 +35,6 @@
   NSString *appName;
 
   BOOL isWsIcon;
-  BOOL isTrashIcon;
-  NSImage *trashFullIcon;
-  BOOL trashFull;
   BOOL docked;
   BOOL launched;
   BOOL launching;
@@ -68,12 +65,6 @@
 - (void)setWsIcon:(BOOL)value;
 
 - (BOOL)isWsIcon;
-
-- (void)setTrashIcon:(BOOL)value;
-
-- (void)setTrashFull:(BOOL)value;
-
-- (BOOL)isTrashIcon;
 
 - (BOOL)isSpecialIcon;
 

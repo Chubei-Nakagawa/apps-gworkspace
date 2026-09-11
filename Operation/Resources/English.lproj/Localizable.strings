@@ -27,23 +27,7 @@
 	"Icon" = "Icon";
 		
 "Tools" = "Tools";
-	"Viewer" = "Viewer";
-	"Inspectors" = "Inspectors";
-		"Show Inspectors" = "Show Inspectors";
-		"Attributes" = "Attributes";
-		"Contents" = "Contents";
-		"Tools" = "Tools";	
-		"Permissions" = "Permissions";	
-	"Finder" = "Finder";
 	"Processes..." = "Processes...";
-	"Fiend" = "Fiend";
-		"Show Fiend" = "Show Fiend";
-		"Hide Fiend" = "Hide Fiend";
-		"Add Layer..." = "Add Layer...";
-		"Remove Current Layer" = "Remove Current Layer";
-		"Rename Current Layer" = "Rename Current Layer";
-		"Layers" = "Layers";
-	"DeskTop Shelf" = "Desktop Shelf";	
 	"XTerm" = "XTerm";
 	
 "Windows" = "Windows";
@@ -225,31 +209,6 @@
 "Background" = "Background";
 
 
-/* ----------------------- Finder strings --------------------------- *\
-
-/* Finder.m */
-
-"Finder" = "Finder";
-"Find items with names that match" = "Search by name";
-"Find items with contents that match" = "Search by contents";
-"No selection!" = "No selection!";
-"No arguments!" = "No arguments!";
-
-
-/* ----------------------- Fiend strings --------------------------- *\
-
-/* Fiend.m */
-
-"New Layer" = "New Layer";
-"A layer with this name is already present!" = "A layer with this name is already present!";
-"You can't remove the last layer!" = "You can't remove the last layer!";
-"Remove layer" = "Remove layer";
-"Are you sure that you want to remove this layer?" = "Are you sure you want to remove this layer?";
-"Rename Layer" = "Rename Layer";
-"You can't dock multiple paths!" = "You can't dock multiple paths!";
-"This object is already present in this layer!" = "This object is already present in this layer!";
-	
-			
 /* ----------------------- Preference strings --------------------------- *\
 
 /* PreferencesWin.m */

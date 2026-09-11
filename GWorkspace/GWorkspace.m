@@ -48,22 +48,13 @@
 #import "Preferences/PrefController.h"
 #import "GWDesktopManager.h"
 #import "Dock.h"
-#import "GWViewersManager.h"
-#import "GWViewer.h"
-#import "Finder.h"
-#import "Inspector.h"
 #import "Operation.h"
-#import "History/History.h"
 
 
 static NSString *defaulteditor = @"nedit.app";
 static NSString *defaultxterm = @"xterm";
 
 static GWorkspace *gworkspace = nil;
-
-@interface	GWorkspace (PrivateMethods)
-- (void)_updateTrashContents;
-@end
 
 @implementation GWorkspace
 
@@ -120,7 +111,6 @@ static GWorkspace *gworkspace = nil;
     [logoutTimer invalidate];
     DESTROY (logoutTimer);
   }
-  DESTROY (recyclerApp);
   DESTROY (ddbd);
   DESTROY (mdextractor);
   RELEASE (gwProcessName);
@@ -129,18 +119,12 @@ static GWorkspace *gworkspace = nil;
   RELEASE (defXterm);
   RELEASE (defXtermArgs);
   RELEASE (selectedPaths);
-  RELEASE (trashContents);
-  RELEASE (trashPath);
   RELEASE (watchedPaths);
-  RELEASE (history);
   RELEASE (openWithController);
   RELEASE (runExtController);
   RELEASE (startAppWin);
-  RELEASE (vwrsManager);
   RELEASE (dtopManager);
-  DESTROY (inspector);
   DESTROY (fileOpsManager);
-  RELEASE (finder);
   RELEASE (launchedApps);
   RELEASE (storedAppinfoPath);
   RELEASE (storedAppinfoLock);
@@ -176,8 +160,6 @@ static GWorkspace *gworkspace = nil;
   [menu addItemWithTitle:_(@"New File")  action:@selector(newFile:) keyEquivalent:@"N"];
   [menu addItemWithTitle:_(@"Duplicate")  action:@selector(duplicateFiles:) keyEquivalent:@"u"];
   [menu addItemWithTitle:_(@"Destroy")  action:@selector(deleteFiles:) keyEquivalent:@"r"];  
-  [menu addItemWithTitle:_(@"Move to Recycler")  action:@selector(recycleFiles:) keyEquivalent:@"d"];
-  [menu addItemWithTitle:_(@"Empty Recycler") action:@selector(emptyRecycler:) keyEquivalent:@""];
   
   // Edit
   menuItem = [mainMenu addItemWithTitle:_(@"Edit") action:NULL keyEquivalent:@""];
@@ -192,28 +174,6 @@ static GWorkspace *gworkspace = nil;
   menuItem = [mainMenu addItemWithTitle:_(@"View") action:NULL keyEquivalent:@""];
   menu = AUTORELEASE ([NSMenu new]);
   [mainMenu setSubmenu: menu forItem: menuItem];
-  menuItem = [[NSMenuItem alloc] initWithTitle:_(@"Browser") action:@selector(setViewerType:) keyEquivalent:@"b"];
-  [menuItem setTag:GWViewTypeBrowser];
-  [menuItem autorelease];
-  [menu addItem:menuItem];
-  menuItem = [[NSMenuItem alloc] initWithTitle:_(@"Icon") action:@selector(setViewerType:) keyEquivalent:@"i"];
-  [menuItem setTag:GWViewTypeIcon];
-  [menuItem autorelease];
-  [menu addItem:menuItem];
-  menuItem = [[NSMenuItem alloc] initWithTitle:_(@"List") action:@selector(setViewerType:) keyEquivalent:@"l"];
-  [menuItem setTag:GWViewTypeList];
-  [menuItem autorelease];
-  [menu addItem:menuItem];
-	
-  menuItem = [menu addItemWithTitle:_(@"Show") action:NULL keyEquivalent:@""];
-  subMenu = AUTORELEASE ([NSMenu new]);
-  [menu setSubmenu: subMenu forItem: menuItem];
-  [subMenu addItemWithTitle:_(@"Name only") action:@selector(setShownType:) keyEquivalent:@""];
-  [subMenu addItemWithTitle:_(@"Type") action:@selector(setShownType:) keyEquivalent:@""];
-  [subMenu addItemWithTitle:_(@"Size") action:@selector(setShownType:) keyEquivalent:@""];
-  [subMenu addItemWithTitle:_(@"Modification date") action:@selector(setShownType:) keyEquivalent:@""];
-  [subMenu addItemWithTitle:_(@"Owner") action:@selector(setShownType:) keyEquivalent:@""];
-      
   menuItem = [menu addItemWithTitle:_(@"Icon Size") action:NULL keyEquivalent:@""];
   subMenu = AUTORELEASE ([NSMenu new]);
   [menu setSubmenu: subMenu forItem: menuItem];	
@@ -247,39 +207,14 @@ static GWorkspace *gworkspace = nil;
   [subMenu addItemWithTitle:_(@"14") action:@selector(setLabelSize:) keyEquivalent:@""];
   [subMenu addItemWithTitle:_(@"15") action:@selector(setLabelSize:) keyEquivalent:@""];
   [subMenu addItemWithTitle:_(@"16") action:@selector(setLabelSize:) keyEquivalent:@""];
-
-  [menu addItemWithTitle:_(@"Viewer") action:@selector(showViewer:) keyEquivalent:@"V"];	
             
   // Tools
   menuItem = [mainMenu addItemWithTitle:_(@"Tools") action:NULL keyEquivalent:@""];
   menu = AUTORELEASE ([NSMenu new]);
   [mainMenu setSubmenu: menu forItem: menuItem];	
-		
-  menuItem = [menu addItemWithTitle:_(@"Inspectors") action:NULL keyEquivalent:@""];
-  subMenu = AUTORELEASE ([NSMenu new]);
-  [menu setSubmenu: subMenu forItem: menuItem];	
-  [subMenu addItemWithTitle:_(@"Show Inspectors") action:NULL keyEquivalent:@""];
-  [subMenu addItemWithTitle:_(@"Attributes") action:@selector(showAttributesInspector:) keyEquivalent:@"1"];
-  [subMenu addItemWithTitle:_(@"Contents") action:@selector(showContentsInspector:) keyEquivalent:@"2"];
-  [subMenu addItemWithTitle:_(@"Tools") action:@selector(showToolsInspector:) keyEquivalent:@"3"];
-  [subMenu addItemWithTitle:_(@"Annotations") action:@selector(showAnnotationsInspector:) keyEquivalent:@"4"];
-
-  [menu addItemWithTitle:_(@"Finder") action:@selector(showFinder:) keyEquivalent:@"f"];
 
   [menu addItemWithTitle:_(@"Terminal") action:@selector(showTerminal:) keyEquivalent:@"t"];
-  [menu addItemWithTitle:_(@"Run...") action:@selector(runCommand:) keyEquivalent:@""];  
-
-  menuItem = [menu addItemWithTitle:_(@"History") action:NULL keyEquivalent:@""];
-  subMenu = AUTORELEASE ([NSMenu new]);
-  [menu setSubmenu: subMenu forItem: menuItem];
-  [subMenu addItemWithTitle:_(@"Show History") action:@selector(showHistory:) keyEquivalent:@""];
-  [subMenu addItemWithTitle:_(@"Go backward") action:@selector(goBackwardInHistory:) keyEquivalent:@""];
-  [subMenu addItemWithTitle:_(@"Go forward") action:@selector(goForwardInHistory:) keyEquivalent:@""];
-  
-  [menu addItemWithTitle:_(@"Show Desktop") action:@selector(showDesktop:) keyEquivalent:@""];
-  [menu addItemWithTitle:_(@"Show Recycler") action:@selector(showRecycler:) keyEquivalent:@""];
-
-  [menu addItemWithTitle:_(@"Check for disks") action:@selector(checkRemovableMedia:) keyEquivalent:@"E"];
+  [menu addItemWithTitle:_(@"Run...") action:@selector(runCommand:) keyEquivalent:@""];
 	
   // Windows
   menuItem = [mainMenu addItemWithTitle:_(@"Windows") action:NULL keyEquivalent:@""];
@@ -295,7 +230,6 @@ static GWorkspace *gworkspace = nil;
   [mainMenu setSubmenu: services forItem: menuItem];		
 
   // Hide
-  [mainMenu addItemWithTitle:_(@"Hide") action:@selector(hide:) keyEquivalent:@"h"];
   [mainMenu addItemWithTitle:_(@"Hide Others") action:@selector(hideOtherApplications:)  keyEquivalent:@"H"];
   [mainMenu addItemWithTitle:_(@"Show All") action:@selector(unhideAllApplications:) keyEquivalent:@""];
 
@@ -405,22 +339,12 @@ static GWorkspace *gworkspace = nil;
     [fsnodeRep setHiddenPaths: entry];
 	} 
 
-	entry = [defaults objectForKey: @"history_cache"];
-	if (entry) {
-    maxHistoryCache = [entry intValue];
-	} else {
-    maxHistoryCache = HISTORT_CACHE_MAX;
-  }
-  
   dontWarnOnQuit = [defaults boolForKey: @"NoWarnOnQuit"];
 
   boolentry = [defaults boolForKey: @"use_thumbnails"];
   [fsnodeRep setUseThumbnails: boolentry];
   
   selectedPaths = [[NSArray alloc] initWithObjects: NSHomeDirectory(), nil];
-  trashContents = [NSMutableArray new];
-  ASSIGN (trashPath, [self trashPath]);
-  [self _updateTrashContents];
   
   startAppWin = [[StartAppWin alloc] init];
   
@@ -429,48 +353,14 @@ static GWorkspace *gworkspace = nil;
   fswnotifications = YES;
   [self connectFSWatcher];
     
-  recyclerApp = nil;
-
   dtopManager = [GWDesktopManager desktopManager];
-    
-  if ([defaults boolForKey: @"no_desktop"] == NO)
-  { 
-    id item;
-   
-    [dtopManager activateDesktop];
-    menu = [[[NSApp mainMenu] itemWithTitle: NSLocalizedString(@"Tools", @"")] submenu];
-    item = [menu itemWithTitle: NSLocalizedString(@"Show Desktop", @"")];
-    [item setTitle: NSLocalizedString(@"Hide Desktop", @"")];
-
-  } else if ([defaults boolForKey: @"uses_recycler"])
-  { 
-    [self connectRecycler];
-  }  
-
-  tshelfPBFileNum = 0;
-  [self createTabbedShelf];
-  if ([defaults boolForKey: @"tshelf"])
-    [self showTShelf: nil];
-  else
-    [self hideTShelf: nil];
+  [dtopManager activateDesktop];
 
   prefController = [PrefController new];  
-  
-  history = [[History alloc] init];
   
   openWithController = [[OpenWithController alloc] init];
   runExtController = [[RunExternalController alloc] init];
   	    
-  finder = [Finder finder];
-  
-  vwrsManager = [GWViewersManager viewersManager];
-  [vwrsManager showViewers];
-  
-  inspector = [Inspector new];
-  if ([defaults boolForKey: @"uses_inspector"]) {  
-    [self showInspector: nil]; 
-  }
-  
   fileOpsManager = [Operation new];
   
   ddbd = nil;
@@ -604,7 +494,6 @@ static GWorkspace *gworkspace = nil;
   [self updateDefaults];
   
   TEST_CLOSE (prefController, [prefController myWin]);
-  TEST_CLOSE (history, [history myWin]); 
   TEST_CLOSE (startAppWin, [startAppWin win]);
 
   if (fswatcher)
@@ -625,26 +514,6 @@ static GWorkspace *gworkspace = nil;
         }
     }
 
-  [inspector updateDefaults];
-
-  [finder stopAllSearchs];
-  
-  if (recyclerApp)
-    {
-      NSConnection *conn;
-
-      conn = [(NSDistantObject *)recyclerApp connectionForProxy];
-  
-      if (conn && [conn isValid])
-        {
-          [nc removeObserver: self
-                        name: NSConnectionDidDieNotification
-                      object: conn];
-          [recyclerApp terminateApplication];
-          DESTROY (recyclerApp);
-        }
-    }
-  
   if (ddbd)
     {
       NSConnection *conn = [(NSDistantObject *)ddbd connectionForProxy];
@@ -689,76 +558,13 @@ static GWorkspace *gworkspace = nil;
   return defXtermArgs;
 }
 
-- (GWViewersManager *)viewersManager
-{
-  return vwrsManager;
-}
-
 - (GWDesktopManager *)desktopManager
 {
   return dtopManager;
 }
 
-- (History *)historyWindow
-{
-  return history;
-}
-
-- (id)rootViewer
-{
-  return nil;
-}
-
-- (void)showRootViewer
-{
-  id viewer = [vwrsManager rootViewer];
-  
-  if (viewer == nil) {
-    [vwrsManager showRootViewer];
-  } else {
-    [viewer activate];
-  }
-}
-
-- (void)rootViewerSelectFiles:(NSArray *)paths
-{
-  NSString *path = [[paths objectAtIndex: 0] stringByDeletingLastPathComponent];
-  FSNode *parentnode = [FSNode nodeWithPath: path];
-  NSArray *selection = [NSArray arrayWithArray: paths];
-  id viewer = [vwrsManager rootViewer];
-  id nodeView = nil;
-
-  if ([paths count] == 1)
-    {
-      FSNode *node = [FSNode nodeWithPath: [paths objectAtIndex: 0]];
-      
-      if ([node isDirectory] && ([node isPackage] == NO))
-        {
-          parentnode = [FSNode nodeWithPath: [node path]];
-          selection = [NSArray arrayWithObject: [node path]];
-        }
-    }
-  
-  if (viewer == nil)
-    viewer = [vwrsManager showRootViewer];
-  
-  nodeView = [viewer nodeView];
-  [nodeView showContentsOfNode: parentnode];
-  [nodeView selectRepsOfPaths: selection];
-  
-  if ([nodeView respondsToSelector: @selector(scrollSelectionToVisible)])
-    [nodeView scrollSelectionToVisible];
-}
-
 - (void)newViewerAtPath:(NSString *)path
 {
-  FSNode *node = [FSNode nodeWithPath: path];
-
-  [vwrsManager viewerForNode: node 
-                    showType: 0
-               showSelection: NO
-                    forceNew: NO
-	             withKey: nil];
 }
 
 - (void)changeDefaultEditor:(NSNotification *)notif
@@ -802,21 +608,13 @@ static GWorkspace *gworkspace = nil;
       [prefController updateDefaults]; 
     }
 	
-  [history updateDefaults];
-
   [defaults setObject: [fsnodeRep hiddenPaths] 
                forKey: @"hiddendirs"];
 
   entry = [NSNumber numberWithInt: [fsnodeRep defaultSortOrder]];
   [defaults setObject: entry forKey: @"default_sortorder"];
 
-  [vwrsManager updateDefaults];
-
   [dtopManager updateDefaults];
-  [defaults setBool: ![dtopManager isActive] forKey: @"no_desktop"];
-
-  [finder updateDefaults];
-
   [defaults setObject: defEditor forKey: @"defaulteditor"];
   [defaults setObject: defXterm forKey: @"defxterm"];
   if (defXtermArgs != nil)
@@ -829,13 +627,6 @@ static GWorkspace *gworkspace = nil;
   [defaults setBool: [fsnodeRep usesThumbnails]  
              forKey: @"use_thumbnails"];
 
-  entry = [NSNumber numberWithInt: maxHistoryCache];
-  [defaults setObject: entry forKey: @"history_cache"];
-
-  [defaults setBool: [[inspector win] isVisible] forKey: @"uses_inspector"];
-
-  [defaults setBool: (recyclerApp != nil) forKey: @"uses_recycler"];
-
 	[defaults synchronize];
 }
 
@@ -843,10 +634,6 @@ static GWorkspace *gworkspace = nil;
 {
   NSHelpManager *manager = [NSHelpManager sharedHelpManager];
   NSString *help;
-
-  help = @"History.rtfd";
-  [manager setContextHelp: (NSAttributedString *)help 
-                forObject: [[history myWin] contentView]];
 
   help = @"RunExternal.rtfd";
   [manager setContextHelp: (NSAttributedString *)help 
@@ -856,9 +643,6 @@ static GWorkspace *gworkspace = nil;
   [manager setContextHelp: (NSAttributedString *)help 
                 forObject: [[prefController myWin] contentView]];
 
-  help = @"Inspector.rtfd";
-  [manager setContextHelp: (NSAttributedString *)help 
-                forObject: [[inspector win] contentView]];
 }
 
 - (NSAttributedString *)contextHelpFromName:(NSString *)fileName
@@ -943,17 +727,7 @@ static GWorkspace *gworkspace = nil;
 {	
   SEL action = [anItem action];
 
-  if (sel_isEqual(action, @selector(showRecycler:))) {
-    return (([dtopManager isActive] == NO) || ([dtopManager dockActive] == NO));
-  
-  } else if (sel_isEqual(action, @selector(emptyRecycler:))) {
-    return ([trashContents count] != 0);
-  } else if (sel_isEqual(action, @selector(removeTShelfTab:))
-              || sel_isEqual(action, @selector(renameTShelfTab:))
-                      || sel_isEqual(action, @selector(addTShelfTab:))) {
-    return [tshelfWin isVisible];
-
-  } else if (sel_isEqual(action, @selector(activateContextHelp:))) {
+  if (sel_isEqual(action, @selector(activateContextHelp:))) {
     return ([NSHelpManager isContextHelpModeActive] == NO);
 
   } else if (sel_isEqual(action, @selector(logout:))) {
@@ -974,13 +748,7 @@ static GWorkspace *gworkspace = nil;
   
   if (info) { 
     CREATE_AUTORELEASE_POOL(arp);   
-    NSString *source = [info objectForKey: @"source"];
-    NSString *destination = [info objectForKey: @"destination"];
   
-    if ([source isEqual: trashPath] || [destination isEqual: trashPath]) {    
-      [self _updateTrashContents];
-    }
-    
     if (ddbd != nil) {
       [ddbd fileSystemDidChange: [NSArchiver archivedDataWithRootObject: info]];
     }
@@ -1000,11 +768,6 @@ static GWorkspace *gworkspace = nil;
 
       ASSIGN (selectedPaths, paths);
     
-      if ([[inspector win] isVisible])
-        {
-          [inspector setCurrentSelection: paths];
-        }
-      
       /* we extract from the selection only valid directories */
       onlyDirPaths = [[NSMutableArray arrayWithCapacity:1] retain];
       fileMgr = [NSFileManager defaultManager];
@@ -1031,10 +794,6 @@ static GWorkspace *gworkspace = nil;
     return;
   }
   
-  if ([[inspector win] isVisible]) {
-    [inspector setCurrentSelection: selectedPaths];
-  }
-				
   [[NSNotificationCenter defaultCenter]
  				 postNotificationName: @"GWCurrentSelectionChangedNotification"
 	 								        object: nil];    
@@ -1184,7 +943,7 @@ static GWorkspace *gworkspace = nil;
                     && [fm fileExistsAtPath: filename isDirectory: &isDir]) {
     if (isDir) {
       if ([[filename pathExtension] isEqual: @"lsf"]) {
-        return [finder openLiveSearchFolderAtPath: filename];
+        return YES; // return [finder openLiveSearchFolderAtPath: filename];
       } else {
         [self newViewerAtPath: filename];
         return YES;
@@ -1209,11 +968,6 @@ static GWorkspace *gworkspace = nil;
                     ofType:(NSString *)type
                   typeIcon:(NSImage *)icon
 {
-  if ([[inspector win] isVisible]) {
-    if ([inspector canDisplayDataOfType: type]) {
-      [inspector showData: data ofType: type];
-    }
-  }
 }
 
 - (void)newObjectAtPath:(NSString *)basePath 
@@ -1323,49 +1077,6 @@ static GWorkspace *gworkspace = nil;
               source: basePath destination: basePath files: files tag: &tag];
 }
 
-- (void)moveToTrash
-{
-  NSArray *vpaths = [ws mountedLocalVolumePaths];
-  NSMutableArray *umountPaths = [NSMutableArray array];
-  NSMutableArray *files = [NSMutableArray array];
-  NSUInteger i;
-  NSInteger tag;
-
-  for (i = 0; i < [selectedPaths count]; i++) {
-    NSString *path = [selectedPaths objectAtIndex: i];
-
-    if ([vpaths containsObject: path]) {
-      [umountPaths addObject: path];
-    } else {
-      [files addObject: [path lastPathComponent]];
-    }
-  }
-
-  for (i = 0; i < [umountPaths count]; i++) {
-    [ws unmountAndEjectDeviceAtPath: [umountPaths objectAtIndex: i]];
-  }
-
-  if ([files count])
-    {
-      NSString *basePath = [NSString stringWithString: [selectedPaths objectAtIndex: 0]];
-
-      basePath = [basePath stringByDeletingLastPathComponent];
-
-      if ([fm isWritableFileAtPath: basePath] == NO)
-        {
-          NSString *err = NSLocalizedString(@"Error", @"");
-          NSString *msg = NSLocalizedString(@"You do not have write permission\nfor", @"");
-          NSString *buttstr = NSLocalizedString(@"Continue", @"");
-          NSRunAlertPanel(err, [NSString stringWithFormat: @"%@ \"%@\"!\n", msg, basePath], buttstr, nil, nil);   
-          return;
-        }
-
-      [self performFileOperation: NSWorkspaceRecycleOperation
-                          source: basePath destination: trashPath 
-                           files: files tag: &tag];
-    }
-}
-
 - (BOOL)verifyFileAtPath:(NSString *)path
 {
   if ([fm fileExistsAtPath: path] == NO)
@@ -1403,7 +1114,6 @@ static GWorkspace *gworkspace = nil;
   
   [fsnodeRep setUseThumbnails: value];
   
-  [vwrsManager thumbnailsDidChangeInPaths: nil];
   [dtopManager thumbnailsDidChangeInPaths: nil];
 }
 
@@ -1435,7 +1145,6 @@ static GWorkspace *gworkspace = nil;
         }
       }
 
-      [vwrsManager thumbnailsDidChangeInPaths: tmbdirs];
       [dtopManager thumbnailsDidChangeInPaths: tmbdirs];
       [tmbdirs removeAllObjects];
     }
@@ -1461,7 +1170,6 @@ static GWorkspace *gworkspace = nil;
         }
       }
       
-      [vwrsManager thumbnailsDidChangeInPaths: tmbdirs];
       [dtopManager thumbnailsDidChangeInPaths: tmbdirs];
       
     }
@@ -1488,13 +1196,11 @@ static GWorkspace *gworkspace = nil;
   BOOL hide = [[info objectForKey: @"hide"] boolValue];
   
   [fsnodeRep setHideSysFiles: hide];
-  [vwrsManager hideDotsFileDidChange: hide];
   [dtopManager hideDotsFileDidChange: hide];
 }
 
 - (void)hiddenFilesDidChange:(NSArray *)paths
 {
-  [vwrsManager hiddenFilesDidChange: paths];
   [dtopManager hiddenFilesDidChange: paths];
 }
 
@@ -1513,7 +1219,6 @@ static GWorkspace *gworkspace = nil;
   
   paths = [NSArray arrayWithObject: dirpath];
   
-  [vwrsManager thumbnailsDidChangeInPaths: paths];
   [dtopManager thumbnailsDidChangeInPaths: paths];
 
 }
@@ -1530,16 +1235,6 @@ static GWorkspace *gworkspace = nil;
                                        inRole: nil 
                                  forExtension: [extensions objectAtIndex: i]];  
   }
-}
-
-- (int)maxHistoryCache
-{
-  return maxHistoryCache;
-}
-
-- (void)setMaxHistoryCache:(int)value
-{
-  maxHistoryCache = value;
 }
 
 - (void)connectFSWatcher
@@ -1655,16 +1350,6 @@ static GWorkspace *gworkspace = nil;
 {
   CREATE_AUTORELEASE_POOL(arp);
   NSDictionary *info = [NSUnarchiver unarchiveObjectWithData: dirinfo];
-  NSString *event = [info objectForKey: @"event"];
-
-  if ([event isEqual: @"GWFileDeletedInWatchedDirectory"]
-            || [event isEqual: @"GWFileCreatedInWatchedDirectory"]) {
-    NSString *path = [info objectForKey: @"path"];
-
-    if ([path isEqual: trashPath]) {
-      [self _updateTrashContents];
-    }
-  }
   
 	[[NSNotificationCenter defaultCenter]
  				 postNotificationName: @"GWFileWatcherFileDidChangeNotification"
@@ -1674,99 +1359,6 @@ static GWorkspace *gworkspace = nil;
 
 - (oneway void)globalWatchedPathDidChange:(NSDictionary *)dirinfo
 {
-}
-
-- (void)connectRecycler
-{
-  if (recyclerApp == nil)
-    {
-      recyclerApp = [NSConnection rootProxyForConnectionWithRegisteredName: @"Recycler" 
-                                                                      host: @""];
-      
-      if (recyclerApp == nil)
-        {
-          unsigned i;
-          
-          [startAppWin showWindowWithTitle: @"GWorkspace"
-                                   appName: @"Recycler"
-                                 operation: NSLocalizedString(@"starting:", @"")
-                              maxProgValue: 80.0];
-          
-          [ws launchApplication: @"Recycler"];
-          
-          for (i = 1; i <= 80; i++)
-            {
-              [startAppWin updateProgressBy: 1.0];
-              [[NSRunLoop currentRunLoop] runUntilDate:
-                                            [NSDate dateWithTimeIntervalSinceNow: 0.1]];
-              recyclerApp = [NSConnection rootProxyForConnectionWithRegisteredName: @"Recycler" 
-                                                                              host: @""];                  
-              if (recyclerApp)
-                {
-                  [startAppWin updateProgressBy: 80.0 - (double)i];
-                  break;
-                }
-            }
-
-          [[startAppWin win] close];
-        }
-    
-      if (recyclerApp)
-        {
-          NSMenu *menu = [[[NSApp mainMenu] itemWithTitle: NSLocalizedString(@"Tools", @"")] submenu];
-          id item = [menu itemWithTitle: NSLocalizedString(@"Show Recycler", @"")];
-
-          if (item != nil) {
-            [item setTitle: NSLocalizedString(@"Hide Recycler", @"")];
-          }
-    
-          RETAIN (recyclerApp);
-          [recyclerApp setProtocolForProxy: @protocol(RecyclerAppProtocol)];
-    
-          [[NSNotificationCenter defaultCenter] addObserver: self
-                                                   selector: @selector(recyclerConnectionDidDie:)
-                                                       name: NSConnectionDidDieNotification
-                                                     object: [recyclerApp connectionForProxy]];
-        } 
-      else
-        {
-          NSRunAlertPanel(nil,
-                          NSLocalizedString(@"unable to contact Recycler!", @""),
-                          NSLocalizedString(@"Ok", @""),
-                          nil, 
-                          nil);  
-        }
-    }
-}
-
-- (void)recyclerConnectionDidDie:(NSNotification *)notif
-{
-  id connection = [notif object];
-  NSMenu *menu = [[[NSApp mainMenu] itemWithTitle: NSLocalizedString(@"Tools", @"")] submenu];
-  id item = [menu itemWithTitle: NSLocalizedString(@"Hide Recycler", @"")];
-
-  [[NSNotificationCenter defaultCenter] removeObserver: self
-	                    name: NSConnectionDidDieNotification
-	                  object: connection];
-
-  NSAssert(connection == [recyclerApp connectionForProxy],
-		                                  NSInternalInconsistencyException);
-  RELEASE (recyclerApp);
-  recyclerApp = nil;
-
-  if (item != nil) {
-    [item setTitle: NSLocalizedString(@"Show Recycler", @"")];
-  }
-    
-  if (recyclerCanQuit == NO) {  
-    if (NSRunAlertPanel(nil,
-                      NSLocalizedString(@"The Recycler connection died.\nDo you want to restart it?", @""),
-                      NSLocalizedString(@"Yes", @""),
-                      NSLocalizedString(@"No", @""),
-                      nil)) {
-      [self connectRecycler]; 
-    }    
-  }
 }
 
 - (void)connectDDBd
@@ -2056,95 +1648,12 @@ static GWorkspace *gworkspace = nil;
   }
 }
 
-- (void)showViewer:(id)sender
-{
-  [vwrsManager showRootViewer];
-}
-
-- (void)showHistory:(id)sender
-{
-  [history activate];
-}
-
-- (void)showInspector:(id)sender
-{
-  [inspector activate];
-  [inspector setCurrentSelection: selectedPaths];
-}
-
-- (void)showAttributesInspector:(id)sender
-{
-  [self showInspector: nil]; 
-  [inspector showAttributes];
-}
-
-- (void)showContentsInspector:(id)sender
-{
-  [self showInspector: nil];  
-  [inspector showContents];
-}
-
-- (void)showToolsInspector:(id)sender
-{
-  [self showInspector: nil]; 
-  [inspector showTools];
-}
-
-- (void)showAnnotationsInspector:(id)sender
-{
-  [self showInspector: nil]; 
-  [inspector showAnnotations];
-}
-
 - (void)showDesktop:(id)sender
 {
-  NSMenu *menu = [[[NSApp mainMenu] itemWithTitle: NSLocalizedString(@"Tools", @"")] submenu];
-  id item;
-
   if ([dtopManager isActive] == NO)
     {
       [dtopManager activateDesktop];
-      item = [menu itemWithTitle: NSLocalizedString(@"Show Desktop", @"")];
-      [item setTitle: NSLocalizedString(@"Hide Desktop", @"")];
-      if (recyclerApp)
-	{
-	  recyclerCanQuit = YES;
-	  [recyclerApp terminateApplication];
-	  item = [menu itemWithTitle: NSLocalizedString(@"Hide Recycler", @"")];
-	  [item setTitle: NSLocalizedString(@"Show Recycler", @"")];
-	}
     }
-  else {
-    [dtopManager deactivateDesktop];
-    item = [menu itemWithTitle: NSLocalizedString(@"Hide Desktop", @"")];
-    [item setTitle: NSLocalizedString(@"Show Desktop", @"")];
-  }
-}
-
-- (void)showRecycler:(id)sender
-{
-  NSMenu *menu = [[[NSApp mainMenu] itemWithTitle: NSLocalizedString(@"Tools", @"")] submenu];
-  id item;
-
-  if (recyclerApp == nil)
-    {
-      recyclerCanQuit = NO; 
-      [self connectRecycler];
-      item = [menu itemWithTitle: NSLocalizedString(@"Show Recycler", @"")];
-      [item setTitle: NSLocalizedString(@"Hide Recycler", @"")];
-    }
-  else
-    {
-      recyclerCanQuit = YES;
-      [recyclerApp terminateApplication];
-      item = [menu itemWithTitle: NSLocalizedString(@"Hide Recycler", @"")];
-      [item setTitle: NSLocalizedString(@"Show Recycler", @"")];
-    }
-}
-
-- (void)showFinder:(id)sender
-{
-  [finder activate];   
 }
 
 - (void)cut:(id)sender
@@ -2153,21 +1662,13 @@ static GWorkspace *gworkspace = nil;
 
   if (kwin)
     {
-      if ([vwrsManager hasViewerWithWindow: kwin]
-                                  || [dtopManager hasWindow: kwin])
+      if ([dtopManager hasWindow: kwin])
 	{
 	  id nodeView;
 	  NSArray *selection;
 	  NSArray *basesel;
 
-	  if ([vwrsManager hasViewerWithWindow: kwin])
-	    {
-	      nodeView = [[vwrsManager viewerWithWindow: kwin] nodeView];
-	    }
-	  else
-	    {
-	      nodeView = [dtopManager desktopView];
-	    }
+	  nodeView = [dtopManager desktopView];
 
 	  selection = [nodeView selectedPaths];
 	  basesel = [NSArray arrayWithObject: [[nodeView baseNode] path]];
@@ -2193,18 +1694,12 @@ static GWorkspace *gworkspace = nil;
   NSWindow *kwin = [NSApp keyWindow];
 
   if (kwin) {
-    if ([vwrsManager hasViewerWithWindow: kwin]
-                                  || [dtopManager hasWindow: kwin]) {
-      id nodeView;
+    if ([dtopManager hasWindow: kwin]) {
       NSArray *selection;
       NSArray *basesel;
       
-      if ([vwrsManager hasViewerWithWindow: kwin]) {
-        nodeView = [[vwrsManager viewerWithWindow: kwin] nodeView];
-      } else {
-        nodeView = [dtopManager desktopView];
-      }
-    
+      id nodeView = [dtopManager desktopView];
+
       selection = [nodeView selectedPaths];  
       basesel = [NSArray arrayWithObject: [[nodeView baseNode] path]];
       
@@ -2227,8 +1722,7 @@ static GWorkspace *gworkspace = nil;
   NSWindow *kwin = [NSApp keyWindow];
 
   if (kwin) {
-    if ([vwrsManager hasViewerWithWindow: kwin]
-                                  || [dtopManager hasWindow: kwin]) {
+    if ([dtopManager hasWindow: kwin]) {
       NSPasteboard *pb = [NSPasteboard generalPasteboard];
 
       if ([[pb types] containsObject: NSFilenamesPboardType]) {
@@ -2238,11 +1732,7 @@ static GWorkspace *gworkspace = nil;
           BOOL cut = [fileOpsManager filenamesWasCut];
           id nodeView;
 
-          if ([vwrsManager hasViewerWithWindow: kwin]) {
-            nodeView = [[vwrsManager viewerWithWindow: kwin] nodeView];
-          } else {
-            nodeView = [dtopManager desktopView];
-          }
+          nodeView = [dtopManager desktopView];
 
           if ([nodeView validatePasteOfFilenames: sourcePaths
                                        wasCut: cut]) {
@@ -2259,11 +1749,7 @@ static GWorkspace *gworkspace = nil;
             }  
 
             if (cut) {
-              if ([source isEqual: trashPath]) {
-                operation = @"GWorkspaceRecycleOutOperation";
-              } else {
-		            operation = NSWorkspaceMoveOperation;
-              }
+		          operation = NSWorkspaceMoveOperation;
             } else {
 		          operation = NSWorkspaceCopyOperation;
             }
@@ -2291,55 +1777,12 @@ static GWorkspace *gworkspace = nil;
   [dtopManager checkNewRemovableMedia];	
 }
 
-- (void)emptyRecycler:(id)sender
-{
-  CREATE_AUTORELEASE_POOL(arp);
-  FSNode *node = [FSNode nodeWithPath: trashPath];
-  NSMutableArray *subNodes = [[node subNodes] mutableCopy];
-  int count = [subNodes count];
-  NSUInteger i;  
-  
-  for (i = 0; i < count; i++)
-    {
-      FSNode *nd = [subNodes objectAtIndex: i];
-
-      if ([nd isReserved])
-	{
-	  [subNodes removeObjectAtIndex: i];
-	  i--;
-	  count --;
-	}
-    }
-  
-  if ([subNodes count])
-    {
-      NSMutableArray *files = [NSMutableArray array];
-      NSMutableDictionary *opinfo = [NSMutableDictionary dictionary];
-
-      for (i = 0; i < [subNodes count]; i++)
-	{
-	  [files addObject: [[(FSNode *)[subNodes objectAtIndex: i] path] lastPathComponent]];
-	}
-
-      [opinfo setObject: @"GWorkspaceEmptyRecyclerOperation" forKey: @"operation"];
-      [opinfo setObject: trashPath forKey: @"source"];
-      [opinfo setObject: trashPath forKey: @"destination"];
-      [opinfo setObject: files forKey: @"files"];
-
-      [self performFileOperation: opinfo];
-    }
-
-  RELEASE (subNodes);
-  RELEASE (arp);
-}
-
-
 //
 // DesktopApplication protocol
 //
 - (void)selectionChanged:(NSArray *)newsel
 {
-  if (newsel && [newsel count] && ([vwrsManager orderingViewers] == NO)) {
+  if (newsel && [newsel count]) {
     [self setSelectedPaths: [FSNode pathsOfNodes: newsel]];
   }
 }
@@ -2400,9 +1843,6 @@ static GWorkspace *gworkspace = nil;
   NSString *destination = [opinfo objectForKey: @"destination"];
   NSArray *files = [opinfo objectForKey: @"files"];
   NSInteger tag;
-
-  if (destination == nil && [operation isEqualToString:NSWorkspaceRecycleOperation])
-    destination = [self trashPath];
 
   [self performFileOperation: operation source: source 
 		 destination: destination files: files tag: &tag];
@@ -2491,18 +1931,6 @@ static GWorkspace *gworkspace = nil;
   }
 }
 
-- (NSString *)trashPath
-{
-  static NSString *tpath = nil;
-  
-  if (tpath == nil) {
-    tpath = [NSHomeDirectory() stringByAppendingPathComponent: @".Trash"]; 
-    RETAIN (tpath);
-  }
-  
-  return tpath;
-}
-
 - (id)workspaceApplication
 {
   return [GWorkspace gworkspace];
@@ -2519,47 +1947,3 @@ static GWorkspace *gworkspace = nil;
 }
 
 @end
-
-
-@implementation GWorkspace (SharedInspector)
-
-- (oneway void)showExternalSelection:(NSArray *)selection
-{
-  if ([[inspector win] isVisible] == NO) {
-    [self showContentsInspector: nil];    
-  }  
-  
-  if (selection) {
-    [inspector setCurrentSelection: selection];
-  } else {
-    [self resetSelectedPaths];
-  }
-}
-
-@end
-
-
-@implementation	GWorkspace (PrivateMethods)
-
-- (void)_updateTrashContents
-{
-  FSNode *node = [FSNode nodeWithPath: trashPath];
-
-  [trashContents removeAllObjects];
-
-  if (node && [node isValid]) {
-    NSArray *subNodes = [node subNodes];
-    NSUInteger i;
-
-    for (i = 0; i < [subNodes count]; i++) {
-      FSNode *subnode = [subNodes objectAtIndex: i];
-
-      if ([subnode isReserved] == NO) {
-	[trashContents addObject: subnode];
-      }
-    }
-  }
-}
-
-@end
-

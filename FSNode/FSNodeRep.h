@@ -315,8 +315,6 @@ typedef enum FSNSelectionMask {
 - (void)ddbdSetAnnotations:(NSString *)annotations
                    forPath:(NSString *)path;
 
-- (NSString *)trashPath;
-
 - (id)workspaceApplication;
 
 - (oneway void)terminateApplication;
@@ -367,8 +365,6 @@ typedef enum FSNSelectionMask {
   NSImage *openFolderIcon;
   NSImage *hardDiskIcon;
   NSImage *openHardDiskIcon;
-  NSImage *trashIcon;
-  NSImage *trashFullIcon;
   
   float labelWFactor;
     
@@ -476,10 +472,6 @@ typedef enum FSNSelectionMask {
 
 - (NSImage *)openFolderIconOfSize:(int)size 
                           forNode:(FSNode *)node;
-
-- (NSImage *)trashIconOfSize:(int)size;
-
-- (NSImage *)trashFullIconOfSize:(int)size;
 
 - (NSBezierPath *)highlightPathOfSize:(NSSize)size;
 

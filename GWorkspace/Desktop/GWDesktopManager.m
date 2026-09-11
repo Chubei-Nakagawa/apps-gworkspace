@@ -31,7 +31,6 @@
 #import "Dock.h"
 #import "FSNFunctions.h"
 #import "GWorkspace.h"
-#import "GWViewersManager.h"
 #import "Thumbnailer/GWThumbnailer.h"
 
 #define RESV_MARGIN 10
@@ -166,13 +165,6 @@ static GWDesktopManager *desktopManager = nil;
   [mpointWatcher startWatching];  
 }
 
-- (void)deactivateDesktop
-{
-  [win deactivate];
-  [self removeWatcherForPath: [dskNode path]];  
-  [mpointWatcher stopWatching];
-}
-
 - (BOOL)isActive
 {
   return [win isVisible];
@@ -197,15 +189,6 @@ static GWDesktopManager *desktopManager = nil;
 
     [hiddenNames writeToFile: [path stringByAppendingPathComponent: @".hidden"]
                   atomically: YES];
-  }
-
-  path = [NSHomeDirectory() stringByAppendingPathComponent: @".Trash"]; 
-
-  if ([fm fileExistsAtPath: path isDirectory: &isdir] == NO) {
-    if ([fm createDirectoryAtPath: path attributes: nil] == NO) {
-      NSLog(@"Can't create the Recycler directory! Quitting now.");
-      [NSApp terminate: self];
-    }
   }
 }
 
@@ -392,11 +375,6 @@ static GWDesktopManager *desktopManager = nil;
   [gworkspace removeWatcherForPath: path];
 }
 
-- (void)showRootViewer
-{
-  [gworkspace newViewerAtPath: path_separator()];
-}
-
 - (BOOL)selectFile:(NSString *)fullPath
 inFileViewerRootedAtPath:(NSString *)rootFullpath
 {
@@ -406,16 +384,6 @@ inFileViewerRootedAtPath:(NSString *)rootFullpath
 - (void)performFileOperation:(NSDictionary *)opinfo
 {
   [gworkspace performFileOperation: opinfo];
-}
-                      
-- (NSString *)trashPath
-{
-  return [gworkspace trashPath];
-}
-
-- (void)moveToTrash
-{
-  [gworkspace moveToTrash];
 }
 
 - (void)checkNewRemovableMedia
@@ -618,10 +586,6 @@ inFileViewerRootedAtPath:(NSString *)rootFullpath
 
   help = @"Dock.rtfd";
   [manager setContextHelp: (NSAttributedString *)help withObject: dock];
-  
-  help = @"Recycler.rtfd";
-  [manager setContextHelp: (NSAttributedString *)help 
-               withObject: [dock trashIcon]];
 }
 
 @end
@@ -638,8 +602,7 @@ inFileViewerRootedAtPath:(NSString *)rootFullpath
     SEL action = [menuItem action];
 
     if (sel_isEqual(action, @selector(duplicateFiles:))
-                || sel_isEqual(action, @selector(recycleFiles:))
-                      || sel_isEqual(action, @selector(deleteFiles:))) {
+                  || sel_isEqual(action, @selector(deleteFiles:))) {
       return ([[desktopView selectedNodes] count] > 0);
 
     } else if (sel_isEqual(action, @selector(openSelection:))) {
@@ -769,18 +732,6 @@ inFileViewerRootedAtPath:(NSString *)rootFullpath
   if ([[desktopView selectedNodes] count]) {
     [gworkspace duplicateFiles];
   }
-}
-
-- (void)recycleFiles
-{
-  if ([[desktopView selectedNodes] count]) {
-    [gworkspace moveToTrash];
-  }
-}
-
-- (void)emptyTrash
-{
-  [gworkspace emptyRecycler: nil];
 }
 
 - (void)deleteFiles

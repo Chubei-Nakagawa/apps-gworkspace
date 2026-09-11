@@ -2197,7 +2197,6 @@ static void GWHighlightFrameRect(NSRect aRect)
   NSString *source;
   NSMutableArray *files;
   NSMutableDictionary *opDict;
-  NSString *trashPath;
   NSUInteger i;
 
   isDragTarget = NO;
@@ -2232,13 +2231,6 @@ static void GWHighlightFrameRect(NSRect aRect)
 
   source = [[sourcePaths objectAtIndex: 0] stringByDeletingLastPathComponent];
 
-  trashPath = [desktopApp trashPath];
-
-  if ([source isEqual: trashPath])
-    {
-      operation = @"GWorkspaceRecycleOutOperation";
-    }
-  else
     {
       if (sourceDragMask & NSDragOperationMove)
 	{
@@ -2466,11 +2458,6 @@ static void GWHighlightFrameRect(NSRect aRect)
   if ([ednode isParentWritable] == NO)
     {
       showAlertNoPermission([FSNode class], [ednode parentName]);
-      CLEAREDITING;
-    }
-  else if ([ednode isSubnodeOfPath: [desktopApp trashPath]])
-    {
-      showAlertInRecycler([FSNode class]);
       CLEAREDITING;
     }
   else

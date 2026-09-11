@@ -45,18 +45,8 @@
 	"Viewer" = "Viewer";
 		
 "Tools" = "Tools";
-	"Inspectors" = "Inspectors";
-		"Show Inspectors" = "Show Inspectors";
-		"Attributes" = "Attributes";
-		"Contents" = "Contents";
-		"Annotations" = "Annotations";	
-	"Finder" = "Finder";
 	"Terminal" = "Terminal";
 	"Run..." = "Run...";
-	"History" = "History";
-		"Show History" = "Show History";
-		"Go backward" = "Go backward";
-		"Go forward" = "Go forward";
 	"Show Desktop" = "Show Desktop";
         "Hide Desktop" = "Hide Desktop";
 	"Show Recycler" = "Show Recycler";

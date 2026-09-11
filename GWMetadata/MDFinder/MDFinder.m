@@ -103,17 +103,6 @@ static MDFinder *mdfinder = nil;
   addItemToMenu(windows, @"Miniaturize Window", @"", nil, @"");
   addItemToMenu(windows, @"Close Window", @"", @"closeMainWin:", @"w");
   
-  // Services 
-  menuItem = addItemToMenu(mainMenu, @"Services", @"", nil, @"");
-  services = AUTORELEASE ([NSMenu new]);
-  [mainMenu setSubmenu: services forItem: menuItem];		
-  
-  // Hide
-  addItemToMenu(mainMenu, @"Hide", @"", @"hide:", @"h");
-  
-  // Print
-  addItemToMenu(mainMenu, @"Print...", @"", @"print:", @"p");
-  
   // Quit
   addItemToMenu(mainMenu, @"Quit", @"", @"terminate:", @"q");
   

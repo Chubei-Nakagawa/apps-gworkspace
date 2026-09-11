@@ -241,8 +241,6 @@
 
 - (void)doNewFile;
 
-- (void)doTrash;
-
 - (BOOL)removeExisting:(NSDictionary *)info;
 
 - (NSDictionary *)infoForFilename:(NSString *)name;

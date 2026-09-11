@@ -39,14 +39,9 @@
 @class NSWorkspace;
 @class FSNode;
 @class FSNodeRep;
-@class GWViewersManager;
 @class GWDesktopManager;
-@class Finder;
-@class Inspector;
 @class Operation;
-@class GWViewer;
 @class PrefController;
-@class History;
 @class OpenWithController;
 @class RunExternalController;
 @class StartAppWin;
@@ -73,13 +68,6 @@
 
 - (oneway void)client:(id <FSWClientProtocol>)client
                           removeWatcherForPath:(NSString *)path;
-
-@end
-
-
-@protocol	RecyclerAppProtocol
-
-- (oneway void)emptyTrash:(id)sender;
 
 @end
 
@@ -115,28 +103,17 @@
   FSNodeRep *fsnodeRep;
   
   NSArray *selectedPaths;
-  NSMutableArray *trashContents;
-  NSString *trashPath;
   
   id fswatcher;
   BOOL fswnotifications;
   NSCountedSet *watchedPaths;
-  
-  id recyclerApp;
-  BOOL recyclerCanQuit;
   
   id ddbd;
   id mdextractor;
   
   PrefController *prefController;
   
-  History *history;
-  int maxHistoryCache;
-    
-  GWViewersManager *vwrsManager;
   GWDesktopManager *dtopManager;  
-  Inspector *inspector;
-  Finder *finder;
   Operation *fileOpsManager;
   
   BOOL dontWarnOnQuit;
@@ -187,17 +164,7 @@
 
 - (NSString *)defXtermArgs;
 
-- (GWViewersManager *)viewersManager;
-
 - (GWDesktopManager *)desktopManager;
-
-- (History *)historyWindow;
-
-- (id)rootViewer;
-
-- (void)showRootViewer;
-
-- (void)rootViewerSelectFiles:(NSArray *)paths;
 
 - (void)newViewerAtPath:(NSString *)path;
 
@@ -257,8 +224,6 @@
 
 - (void)deleteFiles;
 
-- (void)moveToTrash;
-
 - (BOOL)verifyFileAtPath:(NSString *)path;
 
 - (void)setUsesThumbnails:(BOOL)value;
@@ -277,17 +242,9 @@
 
 - (void)applicationForExtensionsDidChange:(NSNotification *)notif;
 
-- (int)maxHistoryCache;
-
-- (void)setMaxHistoryCache:(int)value;
-
 - (void)connectFSWatcher;
 
 - (void)fswatcherConnectionDidDie:(NSNotification *)notif;
-
-- (void)connectRecycler;
-
-- (void)recyclerConnectionDidDie:(NSNotification *)notif;
 
 - (void)connectDDBd;
 
@@ -339,31 +296,11 @@
 
 - (void)showPreferences:(id)sender;
 
-- (void)showViewer:(id)sender;
-
-- (void)showHistory:(id)sender;
-
-- (void)showInspector:(id)sender;
-
-- (void)showAttributesInspector:(id)sender;
-
-- (void)showContentsInspector:(id)sender;
-
-- (void)showToolsInspector:(id)sender;
-
-- (void)showAnnotationsInspector:(id)sender;
-
 - (void)showDesktop:(id)sender;
-
-- (void)showRecycler:(id)sender;
-
-- (void)showFinder:(id)sender;
 
 - (void)runCommand:(id)sender;
 
 - (void)checkRemovableMedia:(id)sender;
-
-- (void)emptyRecycler:(id)sender;
 
 
 //
@@ -391,18 +328,9 @@
 
 - (void)removeWatcherForPath:(NSString *)path;
 
-- (NSString *)trashPath;
-
 - (id)workspaceApplication;
 
 - (BOOL)terminating;
-
-@end
-
-
-@interface GWorkspace (SharedInspector)
-
-- (oneway void)showExternalSelection:(NSArray *)selection;
 
 @end
 

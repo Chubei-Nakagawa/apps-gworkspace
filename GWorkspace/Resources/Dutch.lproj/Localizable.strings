@@ -31,14 +31,6 @@
 	"Icon" = "Icoon";
 
 "Tools" = "Hulpmiddelen";
-	"Viewer" = "Viewer";
-	"Inspectors" = "Inspectors";
-		"Show Inspectors" = "Toon Inspectors";
-		"Attributes" = "Attributen";
-		"Contents" = "Inhoud";
-		"Tools" = "Hulpmiddelen";
-		"Permissions" = "Rechten";
-	"Finder" = "Zoeker";
 	"Processes..." = "Processen...";
 	"XTerm" = "XTerm";
 
@@ -214,17 +206,6 @@
 
 "Applications" = "Toepassingen";
 "Background" = "Achtergrond";
-
-
-/* ----------------------- Finder strings --------------------------- */
-
-/* Finder.m */
-
-"Finder" = "Zoeker";
-"Find items with names that match" = "Zoek items met de namen";
-"Find items with contents that match" = "Zoek items met de inhoud"; 
-"No selection!" = "Geen selectie!";
-"No arguments!" = "Geen argumenten!";
 
 
 /* ----------------------- Preferences strings --------------------------- */

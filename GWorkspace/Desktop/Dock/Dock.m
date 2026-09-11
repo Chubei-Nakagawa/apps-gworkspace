@@ -129,8 +129,6 @@
 		}
 	    }
 	}
-
-      [self createTrashIcon];
     }
 
   return self;  
@@ -160,24 +158,6 @@
   [icons insertObject: icon atIndex: 0];
   [self addSubview: icon];
   RELEASE (icon);
-}
-
-- (void)createTrashIcon
-{
-  NSString *path = [manager trashPath];
-  FSNode *node = [FSNode nodeWithPath: path];
-  DockIcon *icon = [[DockIcon alloc] initForNode: node 
-                                         appName: nil
-                                        iconSize: iconSize];
-
-  [icon setHighlightColor: backColor];
-  [icon setTrashIcon: YES];  
-  [icon setDocked: YES];                         
-  [icons insertObject: icon atIndex: [icons count]];
-  [self addSubview: icon];
-  RELEASE (icon);
-  
-  [manager addWatcherForPath: path];
 }
 
 - (DockIcon *)addIconForApplicationAtPath:(NSString *)path
@@ -266,21 +246,6 @@
     DockIcon *icon = [icons objectAtIndex: i];
     
     if ([icon isWsIcon]) {
-      return icon;
-    }
-  }
-  
-  return nil;
-}
-
-- (DockIcon *)trashIcon
-{
-  NSUInteger i;
-  
-  for (i = 0; i < [icons count]; i++) {
-    DockIcon *icon = [icons objectAtIndex: i];
-    
-    if ([icon isTrashIcon]) {
       return icon;
     }
   }
@@ -560,8 +525,6 @@
     }
 
   [defaults setObject: dict forKey: @"applications"];
-  
-  [manager removeWatcherForPath: [manager trashPath]];
 }
 
 - (void)checkRemovedApp:(id)sender
@@ -590,13 +553,11 @@
 {
   NSString *operation = [info objectForKey: @"operation"];
 	NSString *source = [info objectForKey: @"source"];	  
-	NSString *destination = [info objectForKey: @"destination"];	 
 	NSArray *files = [info objectForKey: @"files"];	 
   NSUInteger i, count;
   
   if ([operation isEqual: NSWorkspaceMoveOperation]
         || [operation isEqual: NSWorkspaceDestroyOperation]
-		    || [operation isEqual: NSWorkspaceRecycleOperation]
         || [operation isEqual: @"GWorkspaceRenameOperation"]) {
     count = [icons count];
     
@@ -615,49 +576,6 @@
       }
     }
   }  
-  
-  if ([operation isEqual: NSWorkspaceMoveOperation]
-      || [operation isEqual: NSWorkspaceCopyOperation]
-			|| [operation isEqual: NSWorkspaceRecycleOperation]) { 
-    DockIcon *icon = [self trashIcon];
-    NSString *trashPath = [[icon node] path];
-    
-    if ([destination isEqual: trashPath]) {
-      [icon setTrashFull: YES];
-    }
-  }
-
-  if ([operation isEqual: @"GWorkspaceRecycleOutOperation"]
-			    || [operation isEqual: @"GWorkspaceEmptyRecyclerOperation"]
-          || [operation isEqual: NSWorkspaceMoveOperation]
-          || [operation isEqual: NSWorkspaceDestroyOperation]) { 
-    DockIcon *icon = [self trashIcon];
-    FSNode *node = [icon node];
-    NSString *trashPath = [node path];
-    NSString *basePath;
-    
-    if ([operation isEqual: @"GWorkspaceEmptyRecyclerOperation"]
-                || [operation isEqual: NSWorkspaceDestroyOperation]) { 
-      basePath = destination;  
-    } else {
-      basePath = source;  
-    }
-    
-    if ([basePath isEqual: trashPath]) {
-      NSArray *subNodes = [node subNodes];
-      NSUInteger count = [subNodes count];
-    
-      for (i = 0; i < [subNodes count]; i++) {
-        if ([[subNodes objectAtIndex: i] isReserved]) {
-          count --;
-        }
-      }
-      
-      if (count == 0) {
-        [icon setTrashFull: NO];
-      }
-    }
-  }
 }
 
 - (void)watchedPathChanged:(NSDictionary *)info
@@ -716,45 +634,9 @@
 	      }
 	    }
 	}
-    
-      if ([path isEqual: [manager trashPath]])
-	{
-	  DockIcon *icon = [self trashIcon];
-	  FSNode *node = [icon node];
-	  NSArray *subNodes = [node subNodes];
-	  int count = [subNodes count];
-	  int i;
-
-	  for (i = 0; i < [subNodes count]; i++) {
-	    if ([[subNodes objectAtIndex: i] isReserved]) {
-	      count --;
-	    }
-	  }
-      
-	  if (count == 0) {
-	    [icon setTrashFull: NO];
-	  }
-	}
-    
     }
   else if ([event isEqual: @"GWFileCreatedInWatchedDirectory"])
     {
-      if ([path isEqual: [manager trashPath]])
-	{
-	  DockIcon *icon = [self trashIcon];
-	  FSNode *node = [icon node];
-	  NSArray *subNodes = [node subNodes];
-	  NSUInteger i;
-
-	  for (i = 0; i < [subNodes count]; i++)
-	    {
-	      if ([[subNodes objectAtIndex: i] isReserved] == NO)
-		{
-		  [icon setTrashFull: YES];
-		  break;
-		}
-	    }
-	}
     }
   
   RELEASE (arp);
@@ -842,10 +724,8 @@
       NSPasteboard *pb = [sender draggingPasteboard];
       
       if ([[pb types] containsObject: @"DockIconPboardType"]) {
-        if ([icon isTrashIcon] == NO) {
-          targetIndex = index;        
-          return NSDragOperationMove;
-        }
+        targetIndex = index;        
+        return NSDragOperationMove;
         
       } else if ([[pb types] containsObject: NSFilenamesPboardType]) {
         NSArray *sourcePaths = [pb propertyListForType: NSFilenamesPboardType]; 
@@ -935,7 +815,7 @@
       NSPasteboard *pb = [sender draggingPasteboard];
 
       if (pb && [[pb types] containsObject: @"DockIconPboardType"]) {
-        if ((targetIndex != index) && ([icon isTrashIcon] == NO)) {
+        if (targetIndex != index) {
           targetIndex = index;
           [self tile];
           return NSDragOperationMove;
@@ -946,15 +826,14 @@
         NSString *path = [sourcePaths objectAtIndex: 0];
         FSNode *node = [FSNode nodeWithPath: path];
 
-        if (([node isApplication] == NO) 
-                          || ([node isApplication] && [icon isTrashIcon])) {
+        if ([node isApplication] == NO) {
           if ([icon acceptsDraggedPaths: sourcePaths]) {
             return NSDragOperationMove;
           } else {
             [icon unselect];
           }
 
-        } else if ((targetIndex != index) && ([icon isTrashIcon] == NO)) {
+        } else if (targetIndex != index) {
           targetIndex = index;
           [self tile]; 
           return NSDragOperationMove;
@@ -1024,7 +903,7 @@
         NSString *appName = [[node name] stringByDeletingPathExtension];
         
         if ([node isApplication]) {
-          if ((icon == nil) || (icon && ([icon isTrashIcon] == NO))) {
+          {
             BOOL duplicate = NO;
             NSUInteger i;
 

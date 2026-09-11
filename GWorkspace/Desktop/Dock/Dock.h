@@ -66,8 +66,6 @@ typedef enum DockStyle
 
 - (void)createWorkspaceIcon;
 
-- (void)createTrashIcon;
-
 - (DockIcon *)addIconForApplicationAtPath:(NSString *)path
                                  withName:(NSString *)name
                                   atIndex:(int)index;
@@ -80,8 +78,6 @@ typedef enum DockStyle
 - (DockIcon *)iconForApplicationName:(NSString *)name;
 
 - (DockIcon *)workspaceAppIcon;
-
-- (DockIcon *)trashIcon;
 
 - (DockIcon *)iconContainingPoint:(NSPoint)p;
 

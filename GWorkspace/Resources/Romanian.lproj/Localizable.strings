@@ -27,14 +27,6 @@
 	"Icon" = "Icoane";
 		
 "Tools" = "Instrumente";
-	"Viewer" = "Viewer";
-	"Inspectors" = "Inspectoare";
-		"Show Inspectors" = "Aratã Inspectoarele";
-		"Attributes" = "Atribuþii";
-		"Contents" = "Conþinut";
-		"Tools" = "Instrumente";	
-		"Permissions" = "Permisii";	
-	"Finder" = "Finder";
 	"Processes..." = "Procese...";
 	"XTerm" = "XTerm";
 	

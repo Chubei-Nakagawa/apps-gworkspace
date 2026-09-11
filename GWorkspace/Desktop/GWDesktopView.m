@@ -954,11 +954,9 @@ static void GWHighlightFrameRect(NSRect aRect)
 	    {
 	      if (flags & NSShiftKeyMask)
 		{
-		  [manager emptyTrash];
 		}
 	      else
 		{
-		  [manager moveToTrash];
 		}
 	      return;
 	    }
@@ -1170,9 +1168,7 @@ static void GWHighlightFrameRect(NSRect aRect)
   if ([[node path] isEqual: source]
       && ([operation isEqual: NSWorkspaceMoveOperation]
 	  || [operation isEqual: NSWorkspaceDestroyOperation]
-	  || [operation isEqual: @"GWorkspaceRenameOperation"]
-	  || [operation isEqual: NSWorkspaceRecycleOperation]
-	  || [operation isEqual: @"GWorkspaceRecycleOutOperation"]))
+	  || [operation isEqual: @"GWorkspaceRenameOperation"]))
     {
       for (i = 0; i < [files count]; i++)
 	{
@@ -1205,8 +1201,7 @@ static void GWHighlightFrameRect(NSRect aRect)
 	  || [operation isEqual: NSWorkspaceLinkOperation]
 	  || [operation isEqual: NSWorkspaceDuplicateOperation]
 	  || [operation isEqual: @"GWorkspaceCreateDirOperation"]
-	  || [operation isEqual: @"GWorkspaceRenameOperation"]
-	  || [operation isEqual: @"GWorkspaceRecycleOutOperation"]))
+	  || [operation isEqual: @"GWorkspaceRenameOperation"]))
     {
       NSUInteger index = 0;
 
@@ -1854,7 +1849,6 @@ NSComparisonResult sortDragged(id icn1, id icn2, void *context)
   NSString *operation, *source;
   NSMutableArray *files;
   NSMutableDictionary *opDict;
-  NSString *trashPath;
   NSInteger i; // FIXME see if it can be made unsigned
 
   DESTROY (dragIcon);
@@ -1990,13 +1984,6 @@ NSComparisonResult sortDragged(id icn1, id icn2, void *context)
 
   source = [[sourcePaths objectAtIndex: 0] stringByDeletingLastPathComponent];
 
-  trashPath = [desktopApp trashPath];
-
-  if ([source isEqual: trashPath])
-    {
-      operation = @"GWorkspaceRecycleOutOperation";
-    }
-  else
     {
       if (sourceDragMask & NSDragOperationMove)
 	{

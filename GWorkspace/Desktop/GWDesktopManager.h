@@ -66,8 +66,6 @@ typedef enum DockPosition {
 
 - (void)activateDesktop;
 
-- (void)deactivateDesktop;
-
 - (BOOL)isActive;
 
 - (void)checkDesktopDirs;
@@ -108,16 +106,10 @@ typedef enum DockPosition {
 
 - (void)removeWatcherForPath:(NSString *)path;
 
-- (void)showRootViewer;
-
 - (BOOL)selectFile:(NSString *)fullPath
 inFileViewerRootedAtPath:(NSString *)rootFullpath;
 
 - (void)performFileOperation:(NSDictionary *)opinfo;
-                      
-- (NSString *)trashPath;
-
-- (void)moveToTrash;
 
 - (void)checkNewRemovableMedia;
 
@@ -164,8 +156,6 @@ inFileViewerRootedAtPath:(NSString *)rootFullpath;
 - (void)newFolder;
 - (void)newFile;
 - (void)duplicateFiles;
-- (void)recycleFiles;
-- (void)emptyTrash;
 - (void)deleteFiles;
 - (void)setShownType:(id)sender;
 - (void)setExtendedShownType:(id)sender;

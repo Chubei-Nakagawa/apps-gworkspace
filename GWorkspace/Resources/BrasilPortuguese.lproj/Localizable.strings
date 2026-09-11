@@ -29,14 +29,6 @@
 	"Icon" = "Icones";
 		
 "Tools" = "Ferramentas";
-	"Viewer" = "Visualizador";
-	"Inspectors" = "Inspetores";
-		"Show Inspectors" = "Mostrar Inspetores";
-		"Attributes" = "Atributos";
-		"Contents" = "Conteúdo";
-		"Tools" = "Ferramentas";	
-		"Permissions" = "Permissões";	
-	"Finder" = "Buscador";
 	"Processes..." = "Processos...";
 	"XTerm" = "XTerm";
 	
