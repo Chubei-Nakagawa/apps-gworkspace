@@ -43,7 +43,6 @@
 - (void)newFile:(id)sender;
 - (void)duplicateFiles:(id)sender;
 - (void)deleteFiles:(id)sender;
-- (void)setShownType:(id)sender;
 - (void)setExtendedShownType:(id)sender;
 - (void)setIconsSize:(id)sender;
 - (void)setIconsPosition:(id)sender;
@@ -66,7 +65,6 @@
 - (void)newFile;
 - (void)duplicateFiles;
 - (void)deleteFiles;
-- (void)setShownType:(id)sender;
 - (void)setExtendedShownType:(id)sender;
 - (void)setIconsSize:(id)sender;
 - (void)setIconsPosition:(id)sender;

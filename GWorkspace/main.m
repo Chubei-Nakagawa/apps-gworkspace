@@ -31,13 +31,13 @@
 int main(int argc, char **argv, char **env)
 {
 	CREATE_AUTORELEASE_POOL (pool);
-  GWorkspace *gw = [GWorkspace gworkspace];
+  	GWorkspace *gw = [GWorkspace gworkspace];
 	NSApplication *app = [NSApplication sharedApplication];
   
-  [app setDelegate: gw];    
+  	[app setDelegate: gw];    
 	[app run];
 	RELEASE (pool);
   
-  return 0;
+  	return 0;
 }
 

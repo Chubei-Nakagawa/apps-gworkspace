@@ -102,10 +102,6 @@ typedef enum DockPosition {
 
 - (void)deselectAllIcons;
 
-- (void)addWatcherForPath:(NSString *)path;
-
-- (void)removeWatcherForPath:(NSString *)path;
-
 - (BOOL)selectFile:(NSString *)fullPath
 inFileViewerRootedAtPath:(NSString *)rootFullpath;
 
@@ -157,7 +153,6 @@ inFileViewerRootedAtPath:(NSString *)rootFullpath;
 - (void)newFile;
 - (void)duplicateFiles;
 - (void)deleteFiles;
-- (void)setShownType:(id)sender;
 - (void)setExtendedShownType:(id)sender;
 - (void)setIconsSize:(id)sender;
 - (void)setIconsPosition:(id)sender;

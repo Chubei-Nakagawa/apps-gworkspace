@@ -155,7 +155,6 @@ static GWDesktopManager *desktopManager = nil;
   [win activate];
   [desktopView showMountedVolumes];
   [desktopView showContentsOfNode: dskNode];
-  [self addWatcherForPath: [dskNode path]];
     
   if ((hidedock == NO) && ([dock superview] == nil)) {
     [desktopView addSubview: dock];
@@ -365,16 +364,6 @@ static GWDesktopManager *desktopManager = nil;
   [desktopView stopRepNameEditing];
 }
 
-- (void)addWatcherForPath:(NSString *)path
-{
-  [gworkspace addWatcherForPath: path];
-}
-
-- (void)removeWatcherForPath:(NSString *)path
-{
-  [gworkspace removeWatcherForPath: path];
-}
-
 - (BOOL)selectFile:(NSString *)fullPath
 inFileViewerRootedAtPath:(NSString *)rootFullpath
 {
@@ -577,15 +566,6 @@ inFileViewerRootedAtPath:(NSString *)rootFullpath
 
 - (void)setContextHelp
 {
-  NSHelpManager *manager = [NSHelpManager sharedHelpManager];
-  NSString *help;
-
-  help = @"Desktop.rtfd";
-  [manager setContextHelp: (NSAttributedString *)help 
-               withObject: [self desktopView]];
-
-  help = @"Dock.rtfd";
-  [manager setContextHelp: (NSAttributedString *)help withObject: dock];
 }
 
 @end
@@ -741,28 +721,6 @@ inFileViewerRootedAtPath:(NSString *)rootFullpath
   }
 }
 
-- (void)setShownType:(id)sender
-{
-  NSString *title = [sender title];
-  FSNInfoType type = FSNInfoNameType;
-
-  if ([title isEqual: NSLocalizedString(@"Name", @"")]) {
-    type = FSNInfoNameType;
-  } else if ([title isEqual: NSLocalizedString(@"Type", @"")]) {
-    type = FSNInfoKindType;
-  } else if ([title isEqual: NSLocalizedString(@"Size", @"")]) {
-    type = FSNInfoSizeType;
-  } else if ([title isEqual: NSLocalizedString(@"Modification date", @"")]) {
-    type = FSNInfoDateType;
-  } else if ([title isEqual: NSLocalizedString(@"Owner", @"")]) {
-    type = FSNInfoOwnerType;
-  } else {
-    type = FSNInfoNameType;
-  } 
-
-  [desktopView setShowType: type];  
-}
-
 - (void)setExtendedShownType:(id)sender
 {
   [desktopView setExtendedShowType: [sender title]]; 
@@ -775,13 +733,7 @@ inFileViewerRootedAtPath:(NSString *)rootFullpath
 
 - (void)setIconsPosition:(id)sender
 {
-  NSString *title = [sender title];
-
-  if ([title isEqual: NSLocalizedString(@"Left", @"")]) {
-    [desktopView setIconPosition: NSImageLeft];
-  } else {
     [desktopView setIconPosition: NSImageAbove];
-  }
 }
 
 - (void)setLabelSize:(id)sender

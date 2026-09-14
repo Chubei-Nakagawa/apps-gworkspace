@@ -3454,21 +3454,7 @@ cat >>confdefs.h <<_ACEOF
 _ACEOF
 
 
-#--------------------------------------------------------------------
-# fswatcher-inotify
-#--------------------------------------------------------------------
-
-# Check whether --with-inotify was given.
-if test "${with_inotify+set}" = set; then :
-  withval=$with_inotify; with_inotify=yes
-else
-  with_inotify=no
-fi
-
-
-
-
-ac_config_files="$ac_config_files GNUmakefile GWorkspace/GNUmakefile Tools/fswatcher/GNUmakefile"
+ac_config_files="$ac_config_files GNUmakefile GWorkspace/GNUmakefile"
 
 
 cat >confcache <<\_ACEOF

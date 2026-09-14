@@ -2,9 +2,6 @@ PACKAGE_NAME = gworkspace
 include $(GNUSTEP_MAKEFILES)/common.make
 
 SUBPROJECTS = \
-        fswatcher \
-        lsfupdater \
-        ddbd \
         wopen 
 
 -include GNUmakefile.preamble

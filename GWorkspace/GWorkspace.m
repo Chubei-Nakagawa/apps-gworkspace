@@ -100,10 +100,6 @@ static GWorkspace *gworkspace = nil;
 
 - (void)dealloc
 {
-  if (fswatcher && [[(NSDistantObject *)fswatcher connectionForProxy] isValid]) {
-    [fswatcher unregisterClient: (id <FSWClientProtocol>)self];
-    DESTROY (fswatcher);
-  }
   [[NSDistributedNotificationCenter defaultCenter] removeObserver: self];
   [wsnc removeObserver: self];
   [[NSNotificationCenter defaultCenter] removeObserver: self];
@@ -111,7 +107,6 @@ static GWorkspace *gworkspace = nil;
     [logoutTimer invalidate];
     DESTROY (logoutTimer);
   }
-  DESTROY (ddbd);
   DESTROY (mdextractor);
   RELEASE (gwProcessName);
   RELEASE (gwBundlePath);
@@ -146,8 +141,6 @@ static GWorkspace *gworkspace = nil;
   [mainMenu setSubmenu: menu forItem: menuItem];	
   [menu addItemWithTitle: _(@"Info Panel...") action:@selector(showInfo:) keyEquivalent:@""];
   [menu addItemWithTitle: _(@"Preferences...") action:@selector(showPreferences:) keyEquivalent:@""];
-  [menu addItemWithTitle: _(@"Help...") action:@selector(showHelp:) keyEquivalent:@"?"];
-  [menu addItemWithTitle: _(@"Activate context help") action:@selector(activateContextHelp:) keyEquivalent:@";"];
 	 
   // File
   menuItem = [mainMenu addItemWithTitle:_(@"File") action:NULL keyEquivalent:@""];
@@ -185,12 +178,6 @@ static GWorkspace *gworkspace = nil;
   [subMenu addItemWithTitle:_(@"48") action:@selector(setIconsSize:) keyEquivalent:@""];
   [subMenu addItemWithTitle:_(@"64") action:@selector(setIconsSize:) keyEquivalent:@""];
       
-  menuItem = [menu  addItemWithTitle:_(@"Icon Position") action:NULL keyEquivalent:@""];
-  subMenu = AUTORELEASE ([NSMenu new]);
-  [menu setSubmenu: subMenu forItem: menuItem];	
-  [subMenu addItemWithTitle:_(@"Up") action:@selector(setIconsPosition:) keyEquivalent:@""];
-  [subMenu addItemWithTitle:_(@"Left") action:@selector(setIconsPosition:) keyEquivalent:@""];
-
   menuItem = [menu addItemWithTitle:_(@"Thumbnails") action:NULL keyEquivalent:@""];
   subMenu = AUTORELEASE ([NSMenu new]);
   [menu setSubmenu: subMenu forItem: menuItem];	
@@ -233,11 +220,8 @@ static GWorkspace *gworkspace = nil;
   [mainMenu addItemWithTitle:_(@"Hide Others") action:@selector(hideOtherApplications:)  keyEquivalent:@"H"];
   [mainMenu addItemWithTitle:_(@"Show All") action:@selector(unhideAllApplications:) keyEquivalent:@""];
 
-  // Print
-  [mainMenu addItemWithTitle:_(@"Print...") action:@selector(print:) keyEquivalent:@"p"];
-	
   // Quit
-  [mainMenu addItemWithTitle:_(@"Quit") action:@selector(terminate:) keyEquivalent:@"Q"];
+  //[mainMenu addItemWithTitle:_(@"Quit") action:@selector(terminate:) keyEquivalent:@"Q"];
 
   // Logout
   [mainMenu addItemWithTitle:_(@"Logout") action:@selector(logout:) keyEquivalent:@""];
@@ -349,9 +333,7 @@ static GWorkspace *gworkspace = nil;
   startAppWin = [[StartAppWin alloc] init];
   
   watchedPaths = [[NSCountedSet alloc] initWithCapacity: 1];
-  fswatcher = nil;
   fswnotifications = YES;
-  [self connectFSWatcher];
     
   dtopManager = [GWDesktopManager desktopManager];
   [dtopManager activateDesktop];
@@ -362,9 +344,6 @@ static GWorkspace *gworkspace = nil;
   runExtController = [[RunExternalController alloc] init];
   	    
   fileOpsManager = [Operation new];
-  
-  ddbd = nil;
-  [self connectDDBd];
   
   mdextractor = nil;
   if ([defaults boolForKey: @"GSMetadataIndexingEnabled"]) {
@@ -495,37 +474,6 @@ static GWorkspace *gworkspace = nil;
   
   TEST_CLOSE (prefController, [prefController myWin]);
   TEST_CLOSE (startAppWin, [startAppWin win]);
-
-  if (fswatcher)
-    {
-      NSConnection *conn = [(NSDistantObject *)fswatcher connectionForProxy];
-  
-      if ([conn isValid])
-        {
-          [nc removeObserver: self
-                        name: NSConnectionDidDieNotification
-                      object: conn];
-          NS_DURING
-            [fswatcher unregisterClient: (id <FSWClientProtocol>)self];  
-          NS_HANDLER
-            NSLog(@"[GWorkspace shouldTerminateApplication] unregister fswatcher: %@", [localException description]);
-          NS_ENDHANDLER
-          DESTROY (fswatcher);
-        }
-    }
-
-  if (ddbd)
-    {
-      NSConnection *conn = [(NSDistantObject *)ddbd connectionForProxy];
-  
-      if (conn && [conn isValid])
-        {
-          [nc removeObserver: self
-                        name: NSConnectionDidDieNotification
-                      object: conn];
-          DESTROY (ddbd);
-        }
-    }
 
   if (mdextractor)
     {
@@ -727,10 +675,7 @@ static GWorkspace *gworkspace = nil;
 {	
   SEL action = [anItem action];
 
-  if (sel_isEqual(action, @selector(activateContextHelp:))) {
-    return ([NSHelpManager isContextHelpModeActive] == NO);
-
-  } else if (sel_isEqual(action, @selector(logout:))) {
+  if (sel_isEqual(action, @selector(logout:))) {
     return !loggingout;
     
   }
@@ -744,17 +689,6 @@ static GWorkspace *gworkspace = nil;
 
 - (void)fileSystemDidChange:(NSNotification *)notif
 {
-  NSDictionary *info = (NSDictionary *)[notif object];
-  
-  if (info) { 
-    CREATE_AUTORELEASE_POOL(arp);   
-  
-    if (ddbd != nil) {
-      [ddbd fileSystemDidChange: [NSArchiver archivedDataWithRootObject: info]];
-    }
-    
-    RELEASE (arp);
-  } 
 }
 
 - (void)setSelectedPaths:(NSArray *)paths
@@ -1238,115 +1172,6 @@ static GWorkspace *gworkspace = nil;
   }
 }
 
-- (void)connectFSWatcher
-{
-  if (fswatcher == nil)
-  {
-    fswatcher = [NSConnection rootProxyForConnectionWithRegisteredName: @"fswatcher" 
-                                                                  host: @""];
-
-    if (fswatcher == nil)
-    {
-      NSString *cmd;
-      NSMutableArray *arguments;
-      unsigned i;
-    
-      cmd = [NSTask launchPathForTool: @"fswatcher"];    
-                
-      [startAppWin showWindowWithTitle: @"GWorkspace"
-                               appName: @"fswatcher"
-                             operation: NSLocalizedString(@"starting:", @"")
-                          maxProgValue: 40.0];
-    
-      arguments = [NSMutableArray arrayWithCapacity:2];
-      [arguments addObject:@"--daemon"];
-      [arguments addObject:@"--auto"];  
-      [NSTask launchedTaskWithLaunchPath: cmd arguments: arguments];
-   
-      for (i = 1; i <= 40; i++) {
-        [startAppWin updateProgressBy: 1.0];
-	      [[NSRunLoop currentRunLoop] runUntilDate:
-		                     [NSDate dateWithTimeIntervalSinceNow: 0.1]];
-
-        fswatcher = [NSConnection rootProxyForConnectionWithRegisteredName: @"fswatcher" 
-                                                                      host: @""];                  
-        if (fswatcher)
-	{
-          [startAppWin updateProgressBy: 40.0 - (double)i];
-          break;
-        }
-      }
-
-      [[startAppWin win] close];
-    }
-    
-    if (fswatcher)
-    {
-      RETAIN (fswatcher);
-      [fswatcher setProtocolForProxy: @protocol(FSWatcherProtocol)];
-    
-	    [[NSNotificationCenter defaultCenter] addObserver: self
-	                   selector: @selector(fswatcherConnectionDidDie:)
-		                     name: NSConnectionDidDieNotification
-		                   object: [fswatcher connectionForProxy]];
-                       
-	    [fswatcher registerClient: (id <FSWClientProtocol>)self 
-                isGlobalWatcher: NO];
-    } else {
-      fswnotifications = NO;
-      NSRunAlertPanel(nil,
-              NSLocalizedString(@"unable to contact fswatcher\nfswatcher notifications disabled!", @""),
-              NSLocalizedString(@"Ok", @""),
-              nil, 
-              nil);  
-    }
-  }
-}
-
-- (void)fswatcherConnectionDidDie:(NSNotification *)notif
-{
-  id connection = [notif object];
-
-  [[NSNotificationCenter defaultCenter] removeObserver: self
-	                    name: NSConnectionDidDieNotification
-	                  object: connection];
-
-  NSAssert(connection == [fswatcher connectionForProxy],
-		                                  NSInternalInconsistencyException);
-  RELEASE (fswatcher);
-  fswatcher = nil;
-
-  if (NSRunAlertPanel(nil,
-                    NSLocalizedString(@"The fswatcher connection died.\nDo you want to restart it?", @""),
-                    NSLocalizedString(@"Yes", @""),
-                    NSLocalizedString(@"No", @""),
-                    nil)) {
-    [self connectFSWatcher]; 
-    
-    if (fswatcher != nil) {
-      NSEnumerator *enumerator = [watchedPaths objectEnumerator];
-      NSString *path;
-      
-      while ((path = [enumerator nextObject])) {
-        unsigned count = [watchedPaths countForObject: path];
-        unsigned i;
-      
-        for (i = 0; i < count; i++) {
-          [fswatcher client: (id <FSWClientProtocol>)self addWatcherForPath: path];
-        }
-      }
-    }
-                   
-  } else {
-    fswnotifications = NO;
-    NSRunAlertPanel(nil,
-                    NSLocalizedString(@"fswatcher notifications disabled!", @""),
-                    NSLocalizedString(@"Ok", @""),
-                    nil, 
-                    nil);  
-  }
-}
-
 - (oneway void)watchedPathDidChange:(NSData *)dirinfo
 {
   CREATE_AUTORELEASE_POOL(arp);
@@ -1360,127 +1185,6 @@ static GWorkspace *gworkspace = nil;
 
 - (oneway void)globalWatchedPathDidChange:(NSDictionary *)dirinfo
 {
-}
-
-- (void)connectDDBd
-{
-  if (ddbd == nil)
-    {
-      ddbd = [NSConnection rootProxyForConnectionWithRegisteredName: @"ddbd" 
-							       host: @""];
-
-      if (ddbd == nil)
-	{
-	  NSString *cmd;
-	  NSMutableArray *arguments;
-	  unsigned i;
-    
-	  cmd = [NSTask launchPathForTool: @"ddbd"];    
-                
-	  [startAppWin showWindowWithTitle: @"GWorkspace"
-				   appName: @"ddbd"
-				 operation: NSLocalizedString(@"starting:", @"")
-			      maxProgValue: 40.0];
- 
-	  arguments = [NSMutableArray arrayWithCapacity:2];
-	  [arguments addObject:@"--daemon"];
-	  [arguments addObject:@"--auto"];  
-	  [NSTask launchedTaskWithLaunchPath: cmd arguments: arguments];
-
-   
-	  for (i = 1; i <= 40; i++)
-	    {
-	      [startAppWin updateProgressBy: 1.0];
-	      [[NSRunLoop currentRunLoop] runUntilDate:
-					    [NSDate dateWithTimeIntervalSinceNow: 0.1]];
-
-	      ddbd = [NSConnection rootProxyForConnectionWithRegisteredName: @"ddbd" 
-								       host: @""];                  
-	      if (ddbd)
-		{
-		  [startAppWin updateProgressBy: 40.0 - (double)i];
-		  break;
-		}
-	    }
-
-	  [[startAppWin win] close];
-	}
-    
-      if (ddbd)
-	{
-	  RETAIN (ddbd);
-	  [ddbd setProtocolForProxy: @protocol(DDBdProtocol)];
-    
-	  [[NSNotificationCenter defaultCenter] addObserver: self
-						   selector: @selector(ddbdConnectionDidDie:)
-						       name: NSConnectionDidDieNotification
-						     object: [ddbd connectionForProxy]];
-	}
-      else
-	{
-	  NSRunAlertPanel(nil,
-			  NSLocalizedString(@"unable to contact ddbd.", @""),
-			  NSLocalizedString(@"Ok", @""),
-			  nil, 
-			  nil);  
-	}
-    }
-}  
-  
-- (void)ddbdConnectionDidDie:(NSNotification *)notif
-{
-  id connection = [notif object];
-
-  [[NSNotificationCenter defaultCenter] removeObserver: self
-	                    name: NSConnectionDidDieNotification
-	                  object: connection];
-
-  NSAssert(connection == [ddbd connectionForProxy],
-		                                  NSInternalInconsistencyException);
-  RELEASE (ddbd);
-  ddbd = nil;
-  
-  NSRunAlertPanel(nil,
-                  NSLocalizedString(@"ddbd connection died.", @""),
-                  NSLocalizedString(@"Ok", @""),
-                  nil,
-                  nil);                
-}
-
-- (BOOL)ddbdactive
-{
-  return ((terminating == NO) && (ddbd != nil));
-}
-
-- (void)ddbdInsertPath:(NSString *)path
-{
-  if (ddbd != nil) {
-    [ddbd insertPath: path];
-  }
-}
-
-- (void)ddbdRemovePath:(NSString *)path
-{
-  if (ddbd != nil) {
-    [ddbd removePath: path];
-  }
-}
-
-- (NSString *)ddbdGetAnnotationsForPath:(NSString *)path
-{
-  if (ddbd != nil) {
-    return [ddbd annotationsForPath: path];
-  }
-  
-  return nil;
-}
-
-- (void)ddbdSetAnnotations:(NSString *)annotations
-                   forPath:(NSString *)path
-{
-  if (ddbd != nil) {
-    [ddbd setAnnotations: annotations forPath: path];
-  }
 }
 
 - (void)connectMDExtractor
@@ -1640,13 +1344,6 @@ static GWorkspace *gworkspace = nil;
 - (void)showPreferences:(id)sender
 {
   [prefController activate]; 
-}
-
-- (void)activateContextHelp:(id)sender
-{
-  if ([NSHelpManager isContextHelpModeActive] == NO) {
-    [NSHelpManager setContextHelpModeActive: YES];
-  }
 }
 
 - (void)showDesktop:(id)sender
@@ -1909,26 +1606,6 @@ static GWorkspace *gworkspace = nil;
         [remote remoteDraggingDestinationReply: rpdata];
       }
     }
-  }
-}
-
-- (void)addWatcherForPath:(NSString *)path
-{
-  [watchedPaths addObject: path];
-
-  if (fswnotifications) {
-    [self connectFSWatcher];
-    [fswatcher client: (id <FSWClientProtocol>)self addWatcherForPath: path];
-  }
-}
-
-- (void)removeWatcherForPath:(NSString *)path
-{
-  [watchedPaths removeObject: path];
-
-  if (fswnotifications) {
-    [self connectFSWatcher];
-    [fswatcher client: (id <FSWClientProtocol>)self removeWatcherForPath: path];
   }
 }
 
