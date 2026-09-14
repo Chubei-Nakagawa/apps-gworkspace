@@ -185,8 +185,6 @@
       [self addSubview: icon];
       RELEASE (icon);
       
-      [manager addWatcherForPath: [node path]];
-      
       return icon;
     }
   }
@@ -211,8 +209,6 @@
 
 - (void)removeIcon:(DockIcon *)icon
 {
-  [manager removeWatcherForPath: [[icon node] path]];
-  
   if ([icon superview]) {
     [icon removeFromSuperview];
   }
@@ -518,7 +514,6 @@
       if (([icon isSpecialIcon] == NO) && [icon isDocked])
 	{
 	  [dict setObject: [icon appName] forKey: [[NSNumber numberWithInt: i] stringValue]];
-	  [manager removeWatcherForPath: [[icon node] path]];
 	}
 
       [icon setSingleClickLaunch: singleClickLaunch];

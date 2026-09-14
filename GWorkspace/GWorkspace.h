@@ -72,22 +72,6 @@
 @end
 
 
-@protocol	DDBdProtocol
-
-- (oneway void)insertPath:(NSString *)path;
-
-- (oneway void)removePath:(NSString *)path;
-
-- (NSString *)annotationsForPath:(NSString *)path;
-
-- (oneway void)setAnnotations:(NSString *)annotations
-                      forPath:(NSString *)path;
-
-- (oneway void)fileSystemDidChange:(NSData *)info;
-
-@end
-
-
 @protocol	MDExtractorProtocol
 
 @end
@@ -104,11 +88,9 @@
   
   NSArray *selectedPaths;
   
-  id fswatcher;
   BOOL fswnotifications;
   NSCountedSet *watchedPaths;
   
-  id ddbd;
   id mdextractor;
   
   PrefController *prefController;
@@ -242,25 +224,6 @@
 
 - (void)applicationForExtensionsDidChange:(NSNotification *)notif;
 
-- (void)connectFSWatcher;
-
-- (void)fswatcherConnectionDidDie:(NSNotification *)notif;
-
-- (void)connectDDBd;
-
-- (void)ddbdConnectionDidDie:(NSNotification *)notif;
-
-- (BOOL)ddbdactive;
-
-- (void)ddbdInsertPath:(NSString *)path;
-
-- (void)ddbdRemovePath:(NSString *)path;
-
-- (NSString *)ddbdGetAnnotationsForPath:(NSString *)path;
-
-- (void)ddbdSetAnnotations:(NSString *)annotations
-                   forPath:(NSString *)path;
-
 - (void)connectMDExtractor;
 
 - (void)mdextractorConnectionDidDie:(NSNotification *)notif;
@@ -323,10 +286,6 @@
                           
 - (void)concludeRemoteFilesDragOperation:(NSData *)opinfo
                              atLocalPath:(NSString *)localPath;
-
-- (void)addWatcherForPath:(NSString *)path;
-
-- (void)removeWatcherForPath:(NSString *)path;
 
 - (id)workspaceApplication;
 

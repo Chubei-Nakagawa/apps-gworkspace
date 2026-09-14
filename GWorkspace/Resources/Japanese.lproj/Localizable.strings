@@ -4,8 +4,6 @@
 "Info" = "Info";
 	"Info Panel..." = "Info Panel...";
 	"Preferences..." = "設定...";
-	"Help..." = "ヘルプ...";
-	"Activate context help" = "Activate context help";
 
 "File" = "File";
 	"Open" = "開く";
@@ -45,36 +43,19 @@
 	"Viewer" = "ビューワ";
 		
 "Tools" = "ツール";
-	"Inspectors" = "インスペクタ";
-		"Show Inspectors" = "インスペクタの表示";
-		"Attributes" = "属性";
-		"Contents" = "コンテンツ";
-		"Annotations" = "Annotations";	
-	"Finder" = "Finder";
 	"Terminal" = "ターミナル";
 	"Run..." = "実行...";
-	"History" = "ヒストリ";
-		"Show History" = "ヒストリの表示";
-		"Go backward" = "Go backward";
-		"Go forward" = "Go forward";
 	"Show Desktop" = "デスクトップの表示";
         "Hide Desktop" = "デスクトップの非表示";
-	"Show Recycler" = "リサイクラの表示";
-        "Hide Recycler" = "リサイクラの非表示";
-	"Check for disks" = "Check for disks";
 	
 "Windows" = "ウィンドウ";
 	"Arrange in Front" = "全面に表示";
 	"Miniaturize Window" = "最小化";
 	"Close Window" = "閉じる";
 	
-"Services" = "サービス";
-
 "Hide" = "隠す";
 "Hide Others" = "他を隠す";
 "Show All" = "全て表示";
-
-"Print..." = "印刷...";
 
 "Quit" = "終了";
 	
@@ -141,81 +122,6 @@
 " is already in use!" = "は使用中です!";
 "Cannot rename " = "Cannot rename ";
 "Invalid char in name" = "名前に使用できない文字が含まれています";
-
-
-/* ----------------------------- Viewers Strings ----------------------------- */
-
-/* GWViewer.m */
-"free" = "フリー";
-
-/* GWViewersManager.m */
-
-"Are you sure you want to open" = "本当に開きますか";
-"items?" = "箇条?";
-"error" = "エラー";
-"Can't open " = "開けません ";
-
-
-/* ---------------------------- Inspectors strings --------------------------- */
-
-"Items" = "箇条";
-
-/* Attributes.m */
-
-"Attributes Inspector" = "アトリビュートインスペクタ";
-"Path:" = "Path:";
-"Link to:" = "Link To:";
-"Size:" = "Size:";
-"Calculate" = "Calculate";
-"Owner:" = "Owner:";
-"Group:" = "Group:";
-"Changed" = "Changed";
-"Revert" = "Revert";
-"also apply to files inside selection" = "Apply to subfolders";
-"Permissions" = "Permissions";
-"Read" = "Read";
-"Write" = "Write";
-"Execute" = "Execute";
-"Owner_short" = "Owner";
-"Group" = "Group";
-"Other" = "Other";
-
-
-/* ContentsPanel.m */
-
-"Contents Inspector" = "コンテンツインスペクタ";
-"No Contents Inspector" = "No Contents Inspector";
-"No Contents Inspector\nFor Multiple Selection" = "No Contents Inspector\nfor Multiple Selection";
-"No Contents Inspectors found!" = "No Contents Inspectors found!";
-
-
-/* FolderViewer.m */
-
-"Sort method applies to the\ncontents of the selected folder,\nNOT to its parent folder"
-  = "Sort method applies to the\ncontents of the selected folder,\nNOT to its parent folder";
-"Sort by" = "Sort by";
-"Name" = "名前";
-"Date" = "日付";
-"Folder Inspector" = "フォルダインスペクタ";	
-
-
-/* ImageViewer.m */
-
-"Image Inspector" = "イメージインスペクタ";
-
-
-/* AppViewer.m */
-
-"Open these kinds of documents:" = "Open these kinds of documents:";
-"Invalid Contents" = "Invalid Contents";
-"App Inspector" = "アプリインスペクタ";
-
-
-/* Tools.m */
-
-"Tools Inspector" = "ツールインスペクタ";
-"No Tools Inspector" = "No Tools Inspector";
-"Set Default" = "Set Default";
 
 
 /* ----------------------- Finder strings --------------------------- */
@@ -366,7 +272,6 @@
 "Modern"="Modern";
 
 "Omnipresent"="Omnipresent";
-"Autohide Tabbed Shelf"="Autohide Tabbed Shelf";
 
 
 /* OperationPrefs.m */
@@ -393,17 +298,4 @@
 /* RunExternalController.m */
 "Run" = "Run";
 "Type the command to execute:"="Type the command to execute:";
-
-
-/* Recycler strings */
-"Recycle: " = "Recycle: ";
-"Recycler: " = "Recycler: ";
-"Recycler" = "Recycler";
-"the Recycler" = "the Recycler";
-"\nto the Recycler" = "\nto the Recycler";
-"Move from the Recycler " = "Move from the Recycler ";
-"In" = "In";
-"Empty Recycler" = "Empty Recycler";
-"Empty the Recycler?" = "Empty the Recycler?";
-"Put Away" = "Put Away";
 

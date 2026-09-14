@@ -119,11 +119,6 @@
   [delegate deleteFiles];
 }
 
-- (void)setShownType:(id)sender
-{
-  [delegate setShownType: sender];
-}
-
 - (void)setExtendedShownType:(id)sender
 {
   [delegate setExtendedShownType: sender];

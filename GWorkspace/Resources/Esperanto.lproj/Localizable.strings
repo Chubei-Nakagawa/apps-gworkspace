@@ -134,9 +134,6 @@
 "unable to contact Operation!" = "Ne povas konatiĝi Operation.";
 "The Operation connection died. File operations disabled!" = "La konekto al Operation mortis.\nDosiera operacioj malŝaltas.";
 
-"unable to contact ddbd." = "Ne povas konatiĝi ddbd.";
-"ddbd connection died." = "La konekto al ddbd mortis.";
-
 /* Inspector/Attributes.m */
 
 "Link to:" = "Ligo al:";
