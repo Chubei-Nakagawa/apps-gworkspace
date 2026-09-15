@@ -1,5 +1,5 @@
 AC_PREREQ(2.52)
-AC_INIT(gworkspace, 1.1.0)
+AC_INIT(gwindowmanager, 1.1.0)
 
 if test -z "$GNUSTEP_MAKEFILES"; then
   AC_MSG_ERROR([You must run the GNUstep initialization script first!])
@@ -58,7 +58,7 @@ else
 fi
 AC_SUBST(BUILD_GWMETADATA)
 
-AC_CONFIG_HEADER([GWorkspace/config.h])
+AC_CONFIG_HEADER([GWindowManager/config.h])
 
 
 #--------------------------------------------------------------------
@@ -78,7 +78,7 @@ AC_DEFINE_UNQUOTED([GW_DEBUG_LOG], [$GW_DEBUG_LOG], [debug logging])
 
 AC_CONFIG_FILES([
   GNUmakefile
-  GWorkspace/GNUmakefile
+  GWindowManager/GNUmakefile
   ])
 
 AC_OUTPUT

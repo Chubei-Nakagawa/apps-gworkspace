@@ -3427,7 +3427,7 @@ else
 fi
 
 
-ac_config_headers="$ac_config_headers GWorkspace/config.h"
+ac_config_headers="$ac_config_headers GWindowManager/config.h"
 
 
 
@@ -3454,7 +3454,7 @@ cat >>confdefs.h <<_ACEOF
 _ACEOF
 
 
-ac_config_files="$ac_config_files GNUmakefile GWorkspace/GNUmakefile"
+ac_config_files="$ac_config_files GNUmakefile GWindowManager/GNUmakefile"
 
 
 cat >confcache <<\_ACEOF
@@ -4146,9 +4146,9 @@ cat >>$CONFIG_STATUS <<\_ACEOF || ac_write_fail=1
 for ac_config_target in $ac_config_targets
 do
   case $ac_config_target in
-    "GWorkspace/config.h") CONFIG_HEADERS="$CONFIG_HEADERS GWorkspace/config.h" ;;
+    "GWindowManager/config.h") CONFIG_HEADERS="$CONFIG_HEADERS GWindowManager/config.h" ;;
     "GNUmakefile") CONFIG_FILES="$CONFIG_FILES GNUmakefile" ;;
-    "GWorkspace/GNUmakefile") CONFIG_FILES="$CONFIG_FILES GWorkspace/GNUmakefile" ;;
+    "GWindowManager/GNUmakefile") CONFIG_FILES="$CONFIG_FILES GWindowManager/GNUmakefile" ;;
     "Tools/fswatcher/GNUmakefile") CONFIG_FILES="$CONFIG_FILES Tools/fswatcher/GNUmakefile" ;;
 
   *) as_fn_error $? "invalid argument: \`$ac_config_target'" "$LINENO" 5;;

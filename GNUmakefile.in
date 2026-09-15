@@ -17,12 +17,12 @@ endif
 
 PACKAGE_NEEDS_CONFIGURE = YES
 
-PACKAGE_NAME = gworkspace
+PACKAGE_NAME = gwindowmanager
 export PACKAGE_NAME
 include $(GNUSTEP_MAKEFILES)/common.make
 
 VERSION = @PACKAGE_VERSION@
-SVN_MODULE_NAME = gworkspace
+SVN_MODULE_NAME = gwindowmanager
 
 BUILD_GWMETADATA = @BUILD_GWMETADATA@
 
@@ -33,7 +33,7 @@ SUBPROJECTS = FSNode \
 	      DBKit \
 	      Tools \
 	      Operation \
-	      GWorkspace
+	      GWindowManager
 
 ifeq ($(BUILD_GWMETADATA),1)
 SUBPROJECTS += GWMetadata

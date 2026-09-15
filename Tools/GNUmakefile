@@ -1,4 +1,4 @@
-PACKAGE_NAME = gworkspace
+PACKAGE_NAME = GWindowManager
 include $(GNUSTEP_MAKEFILES)/common.make
 
 SUBPROJECTS = \
