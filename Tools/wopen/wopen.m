@@ -35,7 +35,7 @@ int main(int argc, char** argv, char **env_c)
   NSString *fpath = nil;
   NSString *fullPath = nil;
   BOOL isDir = NO;
-  id gworkspace = nil;
+  id gwindowmanager = nil;
    
   pool = [NSAutoreleasePool new];
   fm = [NSFileManager defaultManager];
@@ -62,17 +62,17 @@ int main(int argc, char** argv, char **env_c)
       }
     }    
 
-	  gworkspace = [NSConnection rootProxyForConnectionWithRegisteredName: @"GWorkspace"  
+	  gwindowmanager = [NSConnection rootProxyForConnectionWithRegisteredName: @"GWorkspace"  
 								          host: @""];
       
-    if (gworkspace == nil)
+    if (gwindowmanager == nil)
       {
 	NSLog(@"can't contact GWorkspace via %@. exiting now.", fpath);
 	[pool release];
 	exit(0);
       } 
     
-    [gworkspace application: gworkspace openFile: fullPath];    
+    [gwindowmanager application: gwindowmanager openFile: fullPath];    
   }
   
   [pool release];
