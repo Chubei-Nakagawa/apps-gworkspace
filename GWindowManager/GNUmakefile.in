@@ -23,8 +23,9 @@ GWindowManager_HAS_RESOURCE_BUNDLE = yes
 #
 # Additional libraries
 #
-ADDITIONAL_GUI_LIBS += -lFSNode
+ADDITIONAL_GUI_LIBS += -lFSNode -lX11 -lXrandr -lXRes -lXext -lwraster -lWUtil -lWINGs
 ADDITIONAL_GUI_LIBS += -lOperation
+ADDITIONAL_INCLUDE_DIRS += -I/usr/include/harfbuzz/ -I/usr/lib/x86_64-linux-gnu/glib-2.0/include/ -I/usr/include/glib-2.0/ -I/usr/include/pango-1.0/
 
 GWindowManager_RESOURCE_FILES = \
   Resources/Icons/* \
@@ -72,12 +73,8 @@ Desktop/GWDesktopIcon.m \
 Desktop/Dock/Dock.m \
 Desktop/Dock/DockIcon.m \
 Preferences/PrefController.m \
-Preferences/DefEditorPref.m \
-Preferences/XTermPref.m \
 Preferences/DefSortOrderPref.m \
 Preferences/IconsPref.m \
-Preferences/HiddenFilesPref.m \
-Preferences/BrowserViewerPref.m \
 Preferences/OperationPrefs.m \
 Preferences/DesktopPref.m \
 Dialogs/Dialogs.m \
@@ -87,7 +84,48 @@ Dialogs/RunExternalController.m \
 Dialogs/CompletionField.m \
 Dialogs/StartAppWin.m \
 Thumbnailer/GWThumbnailer.m \
-
+WMaker/actions.m \
+WMaker/appicon.m \
+WMaker/application.m \
+WMaker/balloon.m \
+WMaker/client.m \
+WMaker/colormap.m \
+WMaker/cycling.m \
+WMaker/defaults.m \
+WMaker/dialog.m \
+WMaker/event.m \
+WMaker/framewin.m \
+WMaker/geomview.m \
+WMaker/icon.m \
+WMaker/keytree.m \
+WMaker/main.m \
+WMaker/misc.m \
+WMaker/monitor.m \
+WMaker/motif.m \
+WMaker/moveres.m \
+WMaker/osdep_linux.m \
+WMaker/pixmap.m \
+WMaker/placement.m \
+WMaker/properties.m \
+WMaker/randr.m \
+WMaker/resources.m \
+WMaker/screen.m \
+WMaker/session.m \
+WMaker/shutdown.m \
+WMaker/stacking.m \
+WMaker/startup.m \
+WMaker/superfluous.m \
+WMaker/switchpanel.m \
+WMaker/texture.m \
+WMaker/wcore.m \
+WMaker/wdefaults.m \
+WMaker/window.m \
+WMaker/wmspec.m \
+WMaker/workspace.m \
+WMaker/wsmap.m \
+WMaker/xinerama.m \
+WMaker/xmodifier.m \
+WMaker/xutil.m
 
 -include GNUmakefile.preamble
 

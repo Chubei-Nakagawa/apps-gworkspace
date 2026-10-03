@@ -292,39 +292,10 @@
 "GWindowManager Preferences" = "Preferencias de GWindowManager";
 
 
-/* XTermPref.m */
-"Terminal" = "Terminal";
-"Set" = "Aplicar";
-"Use Terminal service" = "Usar Terminal de servicios"; 
-"arguments" = "argumentos";
-
-/* BrowserViewerPref.m */
-
-"Column Width" = "Anchura de columnas";
-"Use Default Settings" = "Usar ajustes predeterminados";
-
-/* DefaultEditor.m */
-
-"Editor" = "Editor";
-"Default Editor" = "Editor predeterminado";
-"No Default Editor" = "No Default Editor";
-"Choose" = "Elija";
-
 /* DefSortOrderPref.m */
 "Sorting Order" = "Orden de clasificación";
 "The method will apply to all the folders" = "El método se aplicará a todas las carpetas";
 "that have no order specified" = "no tiene orden específico";
-
-/* HiddenFilesPref.m */
-"Hidden Files" = "Archivos ocultos";
-"Files" = "Archivos";
-"Folders" = "Carpetas";
-"Activate changes" = "Activar cambios";
-"Load" = "Cargar";
-"Hidden files" = "Archivos ocultos";
-"Shown files" = "Archivos visibles";
-"Select and move the files to hide or to show" = "Seleccionar y mover los archivos para ocultar o mostrar";
-"Hidden directories" = "Directorios ocultos";
 
 /* IconsPrefs.m */
 "Icons" = "Iconos";

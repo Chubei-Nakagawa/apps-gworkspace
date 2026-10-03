@@ -308,12 +308,6 @@
 "arguments" = "argomenti";
 	
 	
-/* BrowserViewerPref.m */  
-	
-"Column Width" = "Larg. Colonne";
-"Use Default Settings" = "Usa i valori default";	
-	
-	
 /* DefaultEditor.m */            
 
 "Editor" = "Editore";
@@ -325,17 +319,6 @@
 "Sorting Order" = "Ordinamento";
 "The method will apply to all the folders" = "Il metodo scelto si applicherà a tutte le cartelle";
 "that have no order specified" = "che non ne hanno uno specificato.";
-
-/* HiddenFilesPref.m */
-"Hidden Files" = "Archivi Nascosti";
-"Files" = "Archivi";
-"Folders" = "Cartelle";
-"Activate changes" = "Attiva modifiche";
-"Load" = "Carica";
-"Hidden files" = "File nascosti";
-"Shown files" = "File visualizzati";
-"Select and move the files to hide or to show" = "Seleziona e sposta gli archivi da mostrare o nascondere";
-"Hidden directories" = "Cartelle nascoste";
 
 /* IconsPrefs.m */
 

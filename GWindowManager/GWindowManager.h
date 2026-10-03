@@ -163,13 +163,7 @@
 
 - (void)setContextHelp;
 
-- (NSAttributedString *)contextHelpFromName:(NSString *)fileName;
-					 
 - (void)startXTermOnDirectory:(NSString *)dirPath;
-
-- (int)defaultSortType;
-
-- (void)setDefaultSortType:(int)type;
 
 - (StartAppWin *)startAppWin;
 
