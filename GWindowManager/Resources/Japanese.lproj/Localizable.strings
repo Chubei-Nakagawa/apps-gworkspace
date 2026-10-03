@@ -203,41 +203,10 @@
 "GWindowManager Preferences" = "GWindowManagerの設定";
 
 
-/* XTermPref.m */    
-"Terminal" = "ターミナル";
-"Set" = "Set";
-"Use Terminal service" = "Use Terminal service";
-"arguments" = "引数";
-
-	
-/* BrowserViewerPref.m */  
-
-"Column Width" = "カラム幅";
-"Use Default Settings" = "デフォルト値を使用";	
-
-	
-/* DefaultEditor.m */
-
-"Editor" = "エディタ";
-"Default Editor" = "デフォルトエディタ";
-"No Default Editor" = "デフォルトエディタ無し";
-"Choose" = "選択";
-
 /* DefSortOrderPref.m */
 "Sorting Order" = "Sorting Order";
 "The method will apply to all the folders" = "The method will apply to all the folders";
 "that have no order specified" = "that have no order specified";
-
-/* HiddenFilesPref.m */
-"Hidden Files" = "Hidden Files";
-"Files" = "Files";
-"Folders" = "Folders";
-"Activate changes" = "Activate changes";
-"Load" = "Load";
-"Hidden files" = "Hidden files";
-"Shown files" = "Shown files";
-"Select and move the files to hide or to show" = "Select and move the files to hide or to show";
-"Hidden directories" = "Hidden directories";
 
 /* IconsPrefs.m */
 "Icons" = "Icons";

@@ -286,42 +286,10 @@
 
 "GWindowManager Preferences" = "GWindowManager Preferences";
 
-
-/* XTermPref.m */    
-"Terminal" = "Terminal";
-"Set" = "Set";
-"Use Terminal service" = "Use Terminal service";
-"arguments" = "arguments";
-
-	
-/* BrowserViewerPref.m */  
-
-"Column Width" = "Column Width";
-"Use Default Settings" = "Use Default Settings";	
-
-	
-/* DefaultEditor.m */
-
-"Editor" = "Editor";
-"Default Editor" = "Default Editor";
-"No Default Editor" = "No Default Editor";
-"Choose" = "Choose";
-
 /* DefSortOrderPref.m */
 "Sorting Order" = "Sorting Order";
 "The method will apply to all the folders" = "The method will apply to all the folders";
 "that have no order specified" = "that have no order specified";
-
-/* HiddenFilesPref.m */
-"Hidden Files" = "Hidden Files";
-"Files" = "Files";
-"Folders" = "Folders";
-"Activate changes" = "Activate changes";
-"Load" = "Load";
-"Hidden files" = "Hidden files";
-"Shown files" = "Shown files";
-"Select and move the files to hide or to show" = "Select and move the files to hide or to show";
-"Hidden directories" = "Hidden directories";
 
 /* IconsPrefs.m */
 "Icons" = "Icons";

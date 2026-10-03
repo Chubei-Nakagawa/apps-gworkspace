@@ -77,7 +77,7 @@
       defEntry = [defaults objectForKey: @"dockstyle"];
       style = DockStyleClassic;
       if ([defEntry intValue] == DockStyleModern)
-	style = DockStyleModern;
+	      style = DockStyleModern;
 
       singleClickLaunch = [defaults boolForKey: @"singleclicklaunch"];
  
@@ -95,41 +95,39 @@
       targetRect = NSZeroRect;
     
       pbTypes = [NSArray arrayWithObjects: NSFilenamesPboardType,
-			 @"DockIconPboardType",
-			 nil];
+			            @"DockIconPboardType",
+			            nil];
       [self registerForDraggedTypes: pbTypes];
 
       if (style == DockStyleModern)
-	[self setBackColor: [[NSColor grayColor] colorWithAlphaComponent: 0.33]];
+	      [self setBackColor: [[NSColor grayColor] colorWithAlphaComponent: 0.33]];
       else
-	[self setBackColor: [NSColor grayColor]];
+	      [self setBackColor: [NSColor grayColor]];
       
       [self createWorkspaceIcon];
 
       appsdict = [defaults objectForKey: @"applications"];
       
-      if (appsdict)
-	{
-	  NSArray *indexes = [appsdict allKeys];
+      if (appsdict){
+	      NSArray *indexes = [appsdict allKeys];
     
-	  indexes = [indexes sortedArrayUsingSelector: @selector(numericCompare:)];
+	    indexes = [indexes sortedArrayUsingSelector: @selector(numericCompare:)];
     
-	  for (i = 0; i < [indexes count]; i++)
-	    {
-	      NSNumber *index = [indexes objectAtIndex: i];
-	      NSString *name = [[appsdict objectForKey: index] stringByDeletingPathExtension];
-	      NSString *path = [ws fullPathForApplication: name];
+	    for (i = 0; i < [indexes count]; i++)
+	      {
+	        NSNumber *index = [indexes objectAtIndex: i];
+	        NSString *name = [[appsdict objectForKey: index] stringByDeletingPathExtension];
+	        NSString *path = [ws fullPathForApplication: name];
         
-	      if (path)
-		{
-		  DockIcon *icon = [self addIconForApplicationAtPath: path
-							    withName: name
-							     atIndex: [index intValue]];
-		  [icon setDocked: YES];
-		}
-	    }
-	}
-    }
+	        if (path){
+		        DockIcon *icon = [self addIconForApplicationAtPath: path
+							                  withName: name
+							                  atIndex: [index intValue]];
+		        [icon setDocked: YES];
+		      }
+	      }
+	  }
+  }
 
   return self;  
 }
@@ -584,21 +582,20 @@
       NSUInteger i;
 
       for (i = 0; i < [icons count]; i++) {
-	DockIcon *icon = [icons objectAtIndex: i];
+	      DockIcon *icon = [icons objectAtIndex: i];
       
-	if ([icon isSpecialIcon] == NO) {
-	  FSNode *node = [icon node];
+	      if ([icon isSpecialIcon] == NO) {
+	        FSNode *node = [icon node];
         
-	  if ([path isEqual: [node path]]) {
-	    [NSTimer scheduledTimerWithTimeInterval: 1.0
-					     target: self
-					   selector: @selector(checkRemovedApp:)
-					   userInfo: icon
-					    repeats: NO];
-	  }
-	}
+	        if ([path isEqual: [node path]]) {
+	          [NSTimer scheduledTimerWithTimeInterval: 1.0
+					      target: self
+					      selector: @selector(checkRemovedApp:)
+					      userInfo: icon
+					      repeats: NO];
+	        }
+	      }
       }
-    
     }
   else if ([event isEqual: @"GWFileDeletedInWatchedDirectory"])
     {

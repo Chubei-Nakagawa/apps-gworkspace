@@ -132,7 +132,7 @@ static GWindowManager *gwindowmanager = nil;
   NSMenu *mainMenu = [NSMenu new];
   NSMenu *menu;
   NSMenu *subMenu;
-  NSMenu *windows, *services;  
+  NSMenu *windows;  
   id<NSMenuItem> menuItem;
     	
   // Info
@@ -211,11 +211,6 @@ static GWindowManager *gwindowmanager = nil;
   [windows addItemWithTitle:_(@"Miniaturize Window") action:@selector(performMiniaturize:) keyEquivalent:@"m"];
   [windows addItemWithTitle:_(@"Close Window") action:@selector(performClose:) keyEquivalent:@"w"];
 
-  // Services 
-  menuItem = [mainMenu addItemWithTitle:_(@"Services") action:NULL keyEquivalent:@""];
-  services = AUTORELEASE ([NSMenu new]);
-  [mainMenu setSubmenu: services forItem: menuItem];		
-
   // Hide
   [mainMenu addItemWithTitle:_(@"Hide Others") action:@selector(hideOtherApplications:)  keyEquivalent:@"H"];
   [mainMenu addItemWithTitle:_(@"Show All") action:@selector(unhideAllApplications:) keyEquivalent:@""];
@@ -228,7 +223,6 @@ static GWindowManager *gwindowmanager = nil;
 
   [mainMenu update];
 
-  [NSApp setServicesMenu: services];
   [NSApp setWindowsMenu: windows];
   [NSApp setMainMenu: mainMenu];		
   
@@ -238,7 +232,6 @@ static GWindowManager *gwindowmanager = nil;
 - (void)applicationWillFinishLaunching:(NSNotification *)aNotification
 {
   NSUserDefaults *defaults;
-  id entry;
   BOOL boolentry;
   NSArray *extendedInfo;
   NSMenu *menu;
@@ -270,7 +263,7 @@ static GWindowManager *gwindowmanager = nil;
   defaults = [NSUserDefaults standardUserDefaults];
   [defaults setObject: gwProcessName forKey: @"GSWorkspaceApplication"];
         
-  entry = [defaults objectForKey: @"reserved_names"];
+  id entry = [defaults objectForKey: @"reserved_names"];
   if (entry) 
     {
       [fsnodeRep setReservedNames: entry];
@@ -593,41 +586,6 @@ static GWindowManager *gwindowmanager = nil;
 
 }
 
-- (NSAttributedString *)contextHelpFromName:(NSString *)fileName
-{
-  NSString *bpath = [[NSBundle mainBundle] bundlePath];
-  NSString *resPath = [bpath stringByAppendingPathComponent: @"Resources"];
-  NSArray *languages = [NSUserDefaults userLanguages];
-  NSUInteger i;
-     
-  for (i = 0; i < [languages count]; i++)
-    {
-      NSString *language = [languages objectAtIndex: i];
-      NSString *langDir = [NSString stringWithFormat: @"%@.lproj", language];  
-      NSString *helpPath = [langDir stringByAppendingPathComponent: @"Help"];
-      
-      helpPath = [resPath stringByAppendingPathComponent: helpPath];
-      helpPath = [helpPath stringByAppendingPathComponent: fileName];
-      
-      if ([fm fileExistsAtPath: helpPath])
-	{
-	  NS_DURING
-	    {
-	      NSAttributedString *help = [[NSAttributedString alloc] initWithPath: helpPath
-							       documentAttributes: NULL];
-	      return AUTORELEASE (help);
-	    }
-	  NS_HANDLER
-	    {
-	      return nil;
-	    }
-	  NS_ENDHANDLER;
-	}
-    }
-  
-  return nil;
-}
-
 - (void)startXTermOnDirectory:(NSString *)dirPath
 {
   if (teminalService) {
@@ -654,16 +612,6 @@ static GWindowManager *gwindowmanager = nil;
 
 	  [task launch];
   }
-}
-
-- (int)defaultSortType
-{
-  return [fsnodeRep defaultSortOrder];
-}
-
-- (void)setDefaultSortType:(int)type
-{
-  [fsnodeRep setDefaultSortOrder: type];
 }
 
 - (StartAppWin *)startAppWin

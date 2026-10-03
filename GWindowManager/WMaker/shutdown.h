@@ -1,0 +1,38 @@
+/* shutdown.c - Shutdown functions
+ *
+ *  Window Maker window manager
+ *
+ *  Copyright (c) 2013 Window Maker Team
+ *
+ *  This program is free software; you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation; either version 2 of the License, or
+ *  (at your option) any later version.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License along
+ *  with this program; if not, see <https://www.gnu.org/licenses/>.
+ */
+
+#ifndef SHUTDOWN_H
+#define SHUTDOWN_H
+
+struct _WScreen;
+typedef struct _WScreen WScreen;
+
+/* shutdown modes */
+typedef enum {
+    WSExitMode,
+    WSLogoutMode,
+    WSKillMode,
+    WSRestartPreparationMode
+} WShutdownMode;
+
+void Shutdown(WShutdownMode mode);
+void RestoreDesktop(WScreen *scr);
+
+#endif  /* SHUTDOWN_H */

@@ -37,6 +37,7 @@
 #import "Dock.h"
 #import "Operation.h"
 #import "StartAppWin.h"
+#import "WMaker/shutdown.h"
 
 @implementation GWindowManager (WorkspaceApplication)
 
@@ -664,6 +665,7 @@
     GWLaunchedApp *app = [launchedApps objectAtIndex: 0];
 
     if ([[app name] isEqual: gwProcessName]) {
+      Shutdown(WSExitMode);
       [NSApp terminate: self];
     }
   }
@@ -956,6 +958,7 @@
     }
   else
     {
+      Shutdown(WSExitMode);
       [NSApp terminate: self];
     }
 }
@@ -1011,10 +1014,12 @@
         }
     }
   
-  if (canterminate)
+  if (canterminate) {
+    Shutdown(WSExitMode);
     [NSApp terminate: self];
-  else
+  } else {
     loggingout = NO;
+  }
 }
 
 @end
