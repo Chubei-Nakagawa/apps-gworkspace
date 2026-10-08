@@ -86,7 +86,7 @@ static GWDesktopManager *desktopManager = nil;
 
     singleClickLaunch = [defaults boolForKey: @"singleclicklaunch"];
     defentry = [defaults objectForKey: @"dockposition"];
-    dockPosition = defentry ? [defentry intValue] : DockPositionRight;
+    dockPosition = defentry ? [defentry intValue] : DockPositionBottom;
 
     [self setReservedFrames];
     
@@ -337,14 +337,25 @@ static GWDesktopManager *desktopManager = nil;
     macmenuReservedFrame.origin.y = screenFrame.size.height - 25;    
   }
 
-  dockReservedFrame.size.height = screenFrame.size.height;
-  dockReservedFrame.size.width = 64 + RESV_MARGIN;
-  dockReservedFrame.origin.x = 0;
-  dockReservedFrame.origin.y = 0;
-  
-  if (dockPosition == DockPositionRight) {
-    dockReservedFrame.origin.x = screenFrame.size.width - 64 - RESV_MARGIN;
-  }
+  if (dockPosition == DockPositionTop || dockPosition == DockPositionBottom) {
+    dockReservedFrame.size.height = 64 + RESV_MARGIN;
+    dockReservedFrame.size.width = screenFrame.size.width;
+    dockReservedFrame.origin.x = 0;
+    if (dockPosition == DockPositionTop) {
+      dockReservedFrame.origin.y = screenFrame.size.height - 64 - RESV_MARGIN;
+    } else {
+      dockReservedFrame.origin.y = 0;
+    }
+  } else {
+    dockReservedFrame.size.height = screenFrame.size.height;
+    dockReservedFrame.size.width = 64 + RESV_MARGIN;
+    if (dockPosition == DockPositionRight) {
+      dockReservedFrame.origin.x = screenFrame.size.width - 64 - RESV_MARGIN;
+    } else {
+      dockReservedFrame.origin.x = 0;
+    }
+    dockReservedFrame.origin.y = 0;
+  }  
 }
 
 - (NSRect)macmenuReservedFrame

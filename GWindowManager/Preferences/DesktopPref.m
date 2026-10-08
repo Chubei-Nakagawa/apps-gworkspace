@@ -253,7 +253,23 @@ static NSString *nibName = @"DesktopPref";
   NSInteger row, col;
   
   [dockPosMatrix getRow: &row column: &col ofCell: cell];
-  [manager setDockPosition: (row == 0) ? DockPositionLeft : DockPositionRight];
+  DockPosition position = DockPositionBottom;
+  switch (row) {
+    case 0:
+      position = DockPositionLeft;
+      position = DockPositionBottom; // test
+      break;
+    case 1:
+      position = DockPositionRight;
+      break;
+    case 2:
+      position = DockPositionTop;
+      break;
+    default:
+      position = DockPositionBottom;
+      break;
+  }
+  [manager setDockPosition: position];
 }
 
 - (IBAction)setDockStyle:(id)sender
