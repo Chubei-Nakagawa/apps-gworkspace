@@ -420,12 +420,24 @@
 
   [self calculateGridSize];
 
-  gridrect.size.width -= dckr.size.width;
   gridrect.size.height -= mmfr.size.height;
 
-  if ([manager dockPosition] == DockPositionLeft)
+  DockPosition dockpos = [manager dockPosition];
+  if (dockpos == DockPositionRight || dockpos == DockPositionLeft)
+    {
+      gridrect.size.width -= dckr.size.width;
+    }
+  else
+    {
+      gridrect.size.height -= dckr.size.height;
+    }
+  if (dockpos == DockPositionLeft)
     {
       gridrect.origin.x += dckr.size.width;
+    }
+  else if (dockpos == DockPositionBottom)
+    {
+      gridrect.origin.y += dckr.size.height;
     }
 
   if (infoType != FSNInfoNameType)
@@ -453,11 +465,11 @@
       gpnt.y -= (gridSize.height + ymargin);
 
       if (gpnt.y <= gridrect.origin.y)
-	{
-	  gpnt.y = gridrect.size.height + gridrect.origin.y;
-	  gpnt.y -= (gridSize.height + ymargin);
-	  gpnt.x -= (gridSize.width + X_MARGIN);
-	}
+        {
+          gpnt.y = gridrect.size.height + gridrect.origin.y;
+          gpnt.y -= (gridSize.height + ymargin);
+          gpnt.x -= (gridSize.width + X_MARGIN);
+        }
 
       grid[i].origin = gpnt;
       grid[i].size = gridSize;

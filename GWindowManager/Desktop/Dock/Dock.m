@@ -428,63 +428,74 @@
   NSView *view = [self superview];
   NSRect scrrect = [[NSScreen mainScreen] frame];
   int oldIcnSize = iconSize;
-  CGFloat maxheight = scrrect.size.height;
   NSRect icnrect = NSZeroRect;  
   NSRect rect = NSZeroRect;
-  NSUInteger i;
+  bool isVertical = (position == DockPositionLeft) || (position == DockPositionRight);
 
+  CGFloat shortlength, longlength;
+  CGFloat maxheight = isVertical ? scrrect.size.height : scrrect.size.width;
   iconSize = MAX_ICN_SIZE;
+  maxheight -= (iconSize * 8 / 3.0);
   
-  icnrect.origin.x = 0;
-  icnrect.origin.y = 0;
-  icnrect.size.width = ceil(iconSize / 3 * 4);
-  icnrect.size.height = icnrect.size.width;
-    
-  rect.size.height = [icons count] * icnrect.size.height;
-  if (targetIndex != -1) {
-    rect.size.height += icnrect.size.height;
-  }
-  
-  maxheight -= (icnrect.size.height * 2);  
-  
-  while (rect.size.height > maxheight) {
-    iconSize -= ICN_INCR;
-    icnrect.size.height = ceil(iconSize / 3 * 4);
-    icnrect.size.width = icnrect.size.height;
-    rect.size.height = [icons count] * icnrect.size.height;
+  for (;;) {
+    shortlength = ceil(iconSize / 3 * 4);
+    longlength = [icons count] * shortlength;
 
     if (targetIndex != -1) {
-      rect.size.height += icnrect.size.height;
+      longlength += shortlength;
     }
       
-    if (iconSize <= MIN_ICN_SIZE) {
+    if (iconSize <= MIN_ICN_SIZE || longlength <= maxheight) {
       break;
     }
+    iconSize -= ICN_INCR;
   }
 
-  rect.size.width = icnrect.size.width;
-  rect.origin.x = (position == DockPositionLeft) ? 0 : scrrect.size.width - rect.size.width;
-  rect.origin.y = ceil((scrrect.size.height - rect.size.height) / 2);
+  icnrect.origin.x = 0;
+  icnrect.origin.y = 0;
+  icnrect.size.width = shortlength;
+  icnrect.size.height = shortlength;
+
+  if (isVertical) {
+    rect.origin.x = (position == DockPositionLeft) ? 0 : scrrect.size.width - shortlength;
+    rect.origin.y = ceil((scrrect.size.height - longlength) / 2);
+    icnrect.origin.y = rect.size.height = longlength;
+    rect.size.width = shortlength;
+    icnrect.origin.x = 0;
+  } else {
+    rect.origin.x = ceil((scrrect.size.width - longlength) / 2);
+    rect.origin.y = (position == DockPositionBottom) ? 0 : scrrect.size.height - shortlength;
+    icnrect.origin.x = -shortlength;
+    rect.size.width = longlength;
+    rect.size.height = shortlength;
+    icnrect.origin.y = 0;
+  }
   
   if (view) {
     [view setNeedsDisplayInRect: [self frame]];
   }
   [self setFrame: rect];
   
-  icnrect.origin.y = rect.size.height;
-  
+  NSUInteger i;
   for (i = 0; i < [icons count]; i++) {
     DockIcon *icon = [icons objectAtIndex: i];
   
     if (oldIcnSize != iconSize) {
       [icon setIconSize: iconSize];
     }
-    
-    icnrect.origin.y -= icnrect.size.height;
+    if (isVertical) {
+      icnrect.origin.y -= shortlength;
+    } else {
+      icnrect.origin.x += shortlength;
+    }
     [icon setFrame: icnrect];
     
     if ((targetIndex != -1) && (targetIndex == i)) {
-      icnrect.origin.y -= icnrect.size.height;
+      if (isVertical) {
+        icnrect.origin.y -= icnrect.size.height;
+      } else {
+        icnrect.origin.x += icnrect.size.width;
+      }
       targetRect = icnrect;
     }
   } 
@@ -510,9 +521,9 @@
       DockIcon *icon = [icons objectAtIndex: i];    
 
       if (([icon isSpecialIcon] == NO) && [icon isDocked])
-	{
-	  [dict setObject: [icon appName] forKey: [[NSNumber numberWithInt: i] stringValue]];
-	}
+        {
+          [dict setObject: [icon appName] forKey: [[NSNumber numberWithInt: i] stringValue]];
+        }
 
       [icon setSingleClickLaunch: singleClickLaunch];
     }
