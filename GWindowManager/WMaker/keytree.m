@@ -20,7 +20,6 @@
 
 #include "wconfig.h"
 #include <string.h>
-#include <WINGs/WUtil.h>
 #include "keytree.h"
 
 /* Global trie root */

@@ -6,6 +6,7 @@ while read LINE ;do
 done << EOS
 libx11-dev
 libxext-dev
+libxres-dev
 libxrandr-dev
 libwings-dev
 libpango1.0-dev

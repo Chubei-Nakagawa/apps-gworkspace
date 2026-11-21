@@ -38,8 +38,6 @@
 #include "screen.h"
 #include "xinerama.h"
 
-#include <WINGs/WINGsP.h>
-
 /* How many different types of geometry/position
  display thingies are there? */
 #define NUM_DISPLAYS 5

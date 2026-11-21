@@ -46,14 +46,12 @@
 #include "resources.h"
 #include "workspace.h"
 #include "session.h"
-#include "balloon.h"
 #include "geomview.h"
 #include "wmspec.h"
 #include "misc.h"
 
 #include "xinerama.h"
 
-#include <WINGs/WUtil.h>
 #include <WINGs/WINGsP.h>
 
 #include "defaults.h"
@@ -676,11 +674,6 @@ WScreen *wScreenInit(int screen_number)
 			XA_WINDOW, 32, PropModeReplace, (unsigned char *)&scr->info_window, 1);
 	XChangeProperty(dpy, scr->root_win, w_global.atom.wmaker.noticeboard,
 			XA_WINDOW, 32, PropModeReplace, (unsigned char *)&scr->info_window, 1);
-
-#ifdef BALLOON_TEXT
-	/* initialize balloon text stuff */
-	wBalloonInitialize(scr);
-#endif
 
 	scr->info_text_font = WMBoldSystemFontOfSize(scr->wmscreen, 12);
 

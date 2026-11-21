@@ -350,41 +350,6 @@ RImage *wIconValidateIconSize(RImage *icon, int max_size)
 	return icon;
 }
 
-int wIconChangeImageFile(WIcon *icon, const char *file)
-{
-	WScreen *scr = icon->core->screen_ptr;
-	char *path;
-	RImage *image = NULL;
-
-	/* If no new image, don't do nothing */
-	if (!file)
-		return 1;
-
-	/* Find the new image */
-	path = FindImage(wPreferences.icon_path, file);
-	if (!path)
-		return 0;
-
-	image = get_rimage_from_file(scr, path, wPreferences.icon_size);
-	if (!image) {
-		wfree(path);
-		return 0;
-	}
-
-	/* Set the new image */
-	set_icon_image_from_image(icon, image);
-	icon->file = wstrdup(path);
-	update_icon_pixmap(icon);
-
-	wfree(path);
-	return 1;
-}
-
-static char *get_name_for_wwin(WWindow *wwin)
-{
-	return get_name_for_instance_class(wwin->wm_instance, wwin->wm_class);
-}
-
 char *get_name_for_instance_class(const char *wm_instance, const char *wm_class)
 {
 	char *suffix;
@@ -446,75 +411,6 @@ static RImage *get_wwindow_image_from_wmhints(WWindow *wwin, WIcon *icon)
 						 ? hints->icon_mask : None);
 
 	return image;
-}
-
-/*
- * wIconStore--
- * 	Stores the client supplied icon at CACHE_ICON_PATH
- * and returns the path for that icon. Returns NULL if there is no
- * client supplied icon or on failure.
- *
- * Side effects:
- * 	New directories might be created.
- */
-char *wIconStore(WIcon *icon)
-{
-	char *path, *dir_path, *file, *filename;
-	int len = 0;
-	RImage *image = NULL;
-	WWindow *wwin = icon->owner;
-
-	if (!wwin)
-		return NULL;
-
-	dir_path = get_icon_cache_path();
-	if (!dir_path)
-		return NULL;
-
-	file = get_name_for_wwin(wwin);
-	if (!file) {
-		wfree(dir_path);
-		return NULL;
-	}
-
-	/* Create the file name */
-	len = strlen(file) + 5;
-	filename = wmalloc(len);
-	snprintf(filename, len, "%s.xpm", file);
-	wfree(file);
-
-	/* Create the full path, including the filename */
-	len = strlen(dir_path) + strlen(filename) + 1;
-	path = wmalloc(len);
-	snprintf(path, len, "%s%s", dir_path, filename);
-	wfree(dir_path);
-
-	/* If icon exists, exit */
-	if (access(path, F_OK) == 0) {
-		wfree(path);
-		return filename;
-	}
-
-	if (wwin->net_icon_image)
-		image = RRetainImage(wwin->net_icon_image);
-	else
-		image = get_wwindow_image_from_wmhints(wwin, icon);
-
-	if (!image) {
-		wfree(path);
-		wfree(filename);
-		return NULL;
-	}
-
-	if (!RSaveImage(image, path, "XPM")) {
-		wfree(filename);
-		filename = NULL;
-	}
-
-	wfree(path);
-	RReleaseImage(image);
-
-	return filename;
 }
 
 void remove_cache_icon(char *filename)

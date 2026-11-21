@@ -813,9 +813,9 @@ static void initDefaults(void)
 static WMPropList *readGlobalDomain(const char *domainName, Bool requireDictionary)
 {
 	WMPropList *globalDict = NULL;
+/*
 	char path[PATH_MAX];
 	struct stat stbuf;
-/*
 	snprintf(path, sizeof(path), "%s/%s", PKGCONFDIR, domainName);
 	if (stat(path, &stbuf) >= 0) {
 		globalDict = WMReadPropListFromFile(path);
@@ -998,8 +998,6 @@ void wDefaultsCheckDomains(void* arg)
 				for (i = 0; i < w_global.screen_count; i++) {
 					scr = wScreenWithNumber(i);
 					if (scr) {
-						wDefaultUpdateIcons(scr);
-
 						/* Update the panel image if changed */
 						/* Don't worry. If the image is the same these
 						 * functions will have no performance impact. */
@@ -1014,27 +1012,6 @@ void wDefaultsCheckDomains(void* arg)
 		w_global.domain.window_attr->timestamp = stbuf.st_mtime;
 		if (shared_dict)
 			WMReleasePropList(shared_dict);
-	}
-
-	if (stat(w_global.domain.root_menu->path, &stbuf) >= 0 && w_global.domain.root_menu->timestamp < stbuf.st_mtime) {
-		dict = WMReadPropListFromFile(w_global.domain.root_menu->path);
-		if (dict) {
-			if (!WMIsPLArray(dict) && !WMIsPLString(dict)) {
-				WMReleasePropList(dict);
-				dict = NULL;
-				wwarning(_("Domain %s (%s) of defaults database is corrupted!"),
-					 "WMRootMenu", w_global.domain.root_menu->path);
-			} else {
-				if (w_global.domain.root_menu->dictionary)
-					WMReleasePropList(w_global.domain.root_menu->dictionary);
-
-				w_global.domain.root_menu->dictionary = dict;
-				wDefaultsMergeGlobalMenus(w_global.domain.root_menu);
-			}
-		} else {
-			wwarning(_("could not load domain %s from user defaults database"), "WMRootMenu");
-		}
-		w_global.domain.root_menu->timestamp = stbuf.st_mtime;
 	}
 }
 
@@ -1182,25 +1159,6 @@ void wReadKeybindings(WScreen *scr, WMPropList *dict)
 
 	if (keybindings_changed)
 		wKeyTreeRebuild(scr);
-}
-
-void wDefaultUpdateIcons(WScreen *scr)
-{
-	WAppIcon *aicon = scr->app_icon_list;
-	WWindow *wwin = scr->focused_window;
-
-	while (aicon) {
-		/* Get the application icon, default included */
-		wIconChangeImageFile(aicon->icon, NULL);
-		wAppIconPaint(aicon);
-		aicon = aicon->next;
-	}
-
-	while (wwin) {
-		if (wwin->icon && wwin->flags.miniaturized)
-			wIconChangeImageFile(wwin->icon, NULL);
-		wwin = wwin->prev;
-	}
 }
 
 /* Rebuild the global key-binding trie from scratch */

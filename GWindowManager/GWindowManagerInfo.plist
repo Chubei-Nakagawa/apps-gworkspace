@@ -1,7 +1,7 @@
  {
     ApplicationName = "GWindowManager";
     ApplicationDescription = "GNUstep Window Manager";
-    ApplicationIcon = "FileManager.tiff";
+    ApplicationIcon = "GNUstep.tiff";
     ApplicationRelease = "0.1.0";
     NSBuildVersion = "02 2025";
     CFBundleIdentifier = "org.gnustep.GWindowManager";
@@ -14,7 +14,7 @@
     URL = "http://www.gnustep.org/experience/GWorkspace.html";
     Copyright = "Copyright (C) 2003-2025 Free Software Foundation, Inc.";
     CopyrightDescription = "Released under the GNU General Public License 2.0 or later";
-    NSIcon = "FileManager.tiff";
+    NSIcon = "GNUstep.tiff";
     NSRole = "Viewer";
     NSServices = (
       {

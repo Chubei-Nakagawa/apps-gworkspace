@@ -35,7 +35,6 @@
 #include <string.h>
 #include <unistd.h>
 
-#include <WINGs/WUtil.h>
 #include "WindowMaker.h"
 #include "window.h"
 #include "screen.h"
@@ -521,7 +520,6 @@ static RImage *findBestIcon(unsigned long *data, unsigned long items)
 
 RImage *get_window_image_from_x11(Window window)
 {
-	RImage *image;
 	Atom type;
 	int format;
 	unsigned long items, rest;
@@ -539,7 +537,7 @@ RImage *get_window_image_from_x11(Window window)
 	}
 
 	/* Find the best icon */
-	image = findBestIcon(property, items);
+	RImage *image = findBestIcon(property, items);
 	XFree(property);
 	if (!image)
 		return NULL;

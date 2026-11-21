@@ -56,7 +56,6 @@
 #include "workspace.h"
 #include "framewin.h"
 #include "properties.h"
-#include "balloon.h"
 #include "xinerama.h"
 #include "wmspec.h"
 #include "colormap.h"
@@ -797,10 +796,6 @@ static void handleButtonPress(XEvent * event)
 
 	scr = wScreenForRootWindow(event->xbutton.root);
 
-#ifdef BALLOON_TEXT
-	wBalloonHide(scr);
-#endif
-
 	if (!wPreferences.disable_root_mouse && event->xbutton.window == scr->root_win) {
 		if (event->xbutton.button == Button1 && wPreferences.mouse_button1 != WA_NONE) {
 			executeButtonAction(scr, event, wPreferences.mouse_button1);
@@ -1190,9 +1185,6 @@ static void handleEnterNotify(XEvent * event)
 
 		wSetFocusTo(scr, scr->focused_window);
 	}
-#ifdef BALLOON_TEXT
-	wBalloonEnteredObject(scr, desc);
-#endif
 }
 
 static void handleLeaveNotify(XEvent * event)
