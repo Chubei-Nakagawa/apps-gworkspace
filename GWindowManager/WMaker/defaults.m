@@ -813,9 +813,9 @@ static void initDefaults(void)
 static WMPropList *readGlobalDomain(const char *domainName, Bool requireDictionary)
 {
 	WMPropList *globalDict = NULL;
+/*
 	char path[PATH_MAX];
 	struct stat stbuf;
-/*
 	snprintf(path, sizeof(path), "%s/%s", PKGCONFDIR, domainName);
 	if (stat(path, &stbuf) >= 0) {
 		globalDict = WMReadPropListFromFile(path);

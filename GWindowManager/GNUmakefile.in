@@ -16,7 +16,7 @@ SUBPROJECTS = Thumbnailer
 #
 APP_NAME = GWindowManager
 GWindowManager_PRINCIPAL_CLASS = GWindowManager
-GWindowManager_APPLICATION_ICON=FileManager.tiff
+GWindowManager_APPLICATION_ICON=GNUstep.tiff
 
 GWindowManager_HAS_RESOURCE_BUNDLE = yes
 
