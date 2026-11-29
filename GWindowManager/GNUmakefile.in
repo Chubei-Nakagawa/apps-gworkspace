@@ -87,7 +87,6 @@ Thumbnailer/GWThumbnailer.m \
 WMaker/actions.m \
 WMaker/appicon.m \
 WMaker/application.m \
-WMaker/balloon.m \
 WMaker/client.m \
 WMaker/colormap.m \
 WMaker/cycling.m \

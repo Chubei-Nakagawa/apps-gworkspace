@@ -23,7 +23,6 @@
 #include "appicon.h"
 #include "screen.h"
 #include "window.h"
-#include <WINGs/WINGs.h>
 
 void wInitXinerama(WScreen *scr);
 
@@ -62,7 +61,6 @@ WMPoint wGetPointToCenterRectInHead(WScreen *scr, int head, int width, int heigh
 void wGetRectUnion(const WMRect *rect1, const WMRect *rect2, WMRect *dest);
 
 Bool wWindowTouchesHead(WWindow *wwin, int head);
-Bool wAppIconTouchesHead(WAppIcon *aicon, int head);
 
 #endif
 

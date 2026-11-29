@@ -34,7 +34,6 @@ Perpetrator: Sudish Joseph <sj@eng.mindspring.net>, Sept. 1997. */
 #include <X11/keysym.h>
 #include <X11/XKBlib.h>
 
-#include <WINGs/WUtil.h>
 #include <WINGs/WINGsP.h>
 #include "WindowMaker.h"
 #include "xmodifier.h"

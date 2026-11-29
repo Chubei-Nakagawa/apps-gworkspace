@@ -41,9 +41,6 @@
 #include <X11/extensions/XKBrules.h> // Required for XkbRF_GetNamesProp
 #endif
 
-/* For getting mouse wheel mappings from WINGs */
-#include <WINGs/WINGs.h>
-
 #include "WindowMaker.h"
 #include "GNUstep.h"
 #include "wcore.h"

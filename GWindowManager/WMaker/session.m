@@ -78,9 +78,6 @@
 #include "appicon.h"
 #include "misc.h"
 
-#include <WINGs/WUtil.h>
-
-
 static WMPropList *sApplications = NULL;
 static WMPropList *sCommand;
 static WMPropList *sName;

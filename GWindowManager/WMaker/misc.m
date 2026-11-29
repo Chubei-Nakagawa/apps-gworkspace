@@ -36,7 +36,6 @@
 
 #include <X11/XKBlib.h>
 
-#include <WINGs/WUtil.h>
 #include <WINGs/WINGsP.h>
 
 #include "window.h"

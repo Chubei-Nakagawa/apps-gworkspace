@@ -29,7 +29,8 @@ typedef enum {
     WSExitMode,
     WSLogoutMode,
     WSKillMode,
-    WSRestartPreparationMode
+    WSRestartPreparationMode,
+    WSMenuMode
 } WShutdownMode;
 
 void Shutdown(WShutdownMode mode);

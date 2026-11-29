@@ -665,7 +665,7 @@
     GWLaunchedApp *app = [launchedApps objectAtIndex: 0];
 
     if ([[app name] isEqual: gwProcessName]) {
-      Shutdown(WSExitMode);
+      Shutdown(WSMenuMode);
       [NSApp terminate: self];
     }
   }
@@ -958,7 +958,7 @@
     }
   else
     {
-      Shutdown(WSExitMode);
+      Shutdown(WSMenuMode);
       [NSApp terminate: self];
     }
 }
@@ -1015,7 +1015,7 @@
     }
   
   if (canterminate) {
-    Shutdown(WSExitMode);
+    Shutdown(WSMenuMode);
     [NSApp terminate: self];
   } else {
     loggingout = NO;

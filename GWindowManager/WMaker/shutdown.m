@@ -55,6 +55,7 @@ void Shutdown(WShutdownMode mode)
 	case WSLogoutMode:
 	case WSKillMode:
 	case WSExitMode:
+	case WSMenuMode:
 		/* if there is no session manager, send SAVE_YOURSELF to
 		 * the clients */
 #ifdef HAVE_INOTIFY
@@ -81,7 +82,9 @@ void Shutdown(WShutdownMode mode)
 			}
 		}
 		//ExecExitScript();
-		Exit(0);
+		if (mode != WSMenuMode) {
+			Exit(0);
+		}
 		break;
 
 	case WSRestartPreparationMode:
