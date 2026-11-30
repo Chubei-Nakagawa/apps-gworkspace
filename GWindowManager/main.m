@@ -72,7 +72,7 @@ static int real_main(int argc, char **argv)
 	if (argc > 1) {
 		for (i = 1; i < argc; i++) {
 			if (strcmp(argv[i], "-nocpp") == 0 || strcmp(argv[i], "--no-cpp") == 0) {
-				wwarning(_("option \"%s\" is deprecated, please remove it from your script"), argv[i]);
+				wwarning("option \"%s\" is deprecated, please remove it from your script", argv[i]);
 			} else if (strcmp(argv[i], "--for-real") == 0) {
 				wPreferences.flags.restarting = 0;
 			} else if (strcmp(argv[i], "--for-real=") == 0) {
@@ -84,25 +84,25 @@ static int real_main(int argc, char **argv)
 			} else if (strcmp(argv[i], "-locale") == 0 || strcmp(argv[i], "--locale") == 0) {
 				i++;
 				if (i >= argc) {
-					wwarning(_("too few arguments for %s"), argv[i - 1]);
+					wwarning("too few arguments for %s", argv[i - 1]);
 					exit(0);
 				}
 				w_global.locale = argv[i];
 			} else if (strcmp(argv[i], "-display") == 0 || strcmp(argv[i], "--display") == 0) {
 				i++;
 				if (i >= argc) {
-					wwarning(_("too few arguments for %s"), argv[i - 1]);
+					wwarning("too few arguments for %s", argv[i - 1]);
 					exit(0);
 				}
 				DisplayName = argv[i];
 			} else if (strcmp(argv[i], "-visualid") == 0 || strcmp(argv[i], "--visual-id") == 0) {
 				i++;
 				if (i >= argc) {
-					wwarning(_("too few arguments for %s"), argv[i - 1]);
+					wwarning("too few arguments for %s", argv[i - 1]);
 					exit(0);
 				}
 				if (initWVisualID(argv[i]) != 0) {
-					wwarning(_("bad value for visualid: \"%s\""), argv[i]);
+					wwarning("bad value for visualid: \"%s\"", argv[i]);
 					exit(0);
 				}
 			} else if (strcmp(argv[i], "-static") == 0 || strcmp(argv[i], "--static") == 0) {
@@ -111,14 +111,14 @@ static int real_main(int argc, char **argv)
 #ifndef HAVE_INOTIFY
 				wPreferences.flags.noupdates = 1;
 #else
-				wmessage(_("your version of Window Maker was compiled with INotify support, so \"--no-polling\" has no effect"));
+				wmessage("your version of Window Maker was compiled with INotify support, so \"--no-polling\" has no effect");
 #endif
 			} else if (strcmp(argv[i], "--help") == 0) {
 				print_help();
 				exit(0);
 			} else {
-				printf(_("%s: invalid argument '%s'\n"), argv[0], argv[i]);
-				printf(_("Try '%s --help' for more information\n"), argv[0]);
+				printf("%s: invalid argument '%s'\n", argv[0], argv[i]);
+				printf("Try '%s --help' for more information\n", argv[0]);
 				exit(1);
 			}
 		}
@@ -161,11 +161,11 @@ static int real_main(int argc, char **argv)
 	textdomain("WindowMaker");
 
 	if (!XSupportsLocale()) {
-		wwarning(_("X server does not support locale"));
+		wwarning("X server does not support locale");
 	}
 
 	if (XSetLocaleModifiers("") == NULL) {
-		wwarning(_("cannot set locale modifiers"));
+		wwarning("cannot set locale modifiers");
 	}
 #endif
 
@@ -181,7 +181,7 @@ static int real_main(int argc, char **argv)
 	/* open display */
 	dpy = XOpenDisplay(DisplayName);
 	if (dpy == NULL) {
-		wfatal(_("could not open display \"%s\""), XDisplayName(DisplayName));
+		wfatal("could not open display \"%s\"", XDisplayName(DisplayName));
 		exit(1);
 	}
 
@@ -287,7 +287,7 @@ static BOOL wmaker_check_monitor(int argc, char **argv)
 		} else if (strcmp(argv[i], "-display") == 0 || strcmp(argv[i], "--display") == 0) {
 			i++;
 			if (i >= argc) {
-				wwarning(_("too few arguments for %s"), argv[i - 1]);
+				wwarning("too few arguments for %s", argv[i - 1]);
 				exit(0);
 			}
 			DisplayName = argv[i];

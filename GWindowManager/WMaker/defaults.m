@@ -820,25 +820,15 @@ static WMPropList *readGlobalDomain(const char *domainName, Bool requireDictiona
 	if (stat(path, &stbuf) >= 0) {
 		globalDict = WMReadPropListFromFile(path);
 		if (globalDict && requireDictionary && !WMIsPLDictionary(globalDict)) {
-			wwarning(_("Domain %s (%s) of global defaults database is corrupted!"), domainName, path);
+			wwarning("Domain %s (%s) of global defaults database is corrupted!", domainName, path);
 			WMReleasePropList(globalDict);
 			globalDict = NULL;
 		} else if (!globalDict) {
-			wwarning(_("could not load domain %s from global defaults database"), domainName);
+			wwarning("could not load domain %s from global defaults database", domainName);
 		}
 	}
 */
 	return globalDict;
-}
-
-void wDefaultsMergeGlobalMenus(WDDomain * menuDomain)
-{
-	WMPropList *menu = menuDomain->dictionary;
-
-	if (!menu || !WMIsPLArray(menu))
-		return;
-
-	menuDomain->dictionary = menu;
 }
 
 WDDomain *wDefaultsInitDomain(const char *domain, Bool requireDictionary)
@@ -863,11 +853,11 @@ WDDomain *wDefaultsInitDomain(const char *domain, Bool requireDictionary)
 			if (requireDictionary && !WMIsPLDictionary(db->dictionary)) {
 				WMReleasePropList(db->dictionary);
 				db->dictionary = NULL;
-				wwarning(_("Domain %s (%s) of defaults database is corrupted!"), domain, db->path);
+				wwarning("Domain %s (%s) of defaults database is corrupted!", domain, db->path);
 			}
 			db->timestamp = stbuf.st_mtime;
 		} else {
-			wwarning(_("could not load domain %s from user defaults database"), domain);
+			wwarning("could not load domain %s from user defaults database", domain);
 		}
 	}
 
@@ -942,7 +932,7 @@ void wDefaultsCheckDomains(void* arg)
 			if (!WMIsPLDictionary(dict)) {
 				WMReleasePropList(dict);
 				dict = NULL;
-				wwarning(_("Domain %s (%s) of defaults database is corrupted!"),
+				wwarning("Domain %s (%s) of defaults database is corrupted!",
 					 "WindowMaker", w_global.domain.wmaker->path);
 			} else {
 				if (shared_dict) {
@@ -964,7 +954,7 @@ void wDefaultsCheckDomains(void* arg)
 				w_global.domain.wmaker->dictionary = dict;
 			}
 		} else {
-			wwarning(_("could not load domain %s from user defaults database"), "WindowMaker");
+			wwarning("could not load domain %s from user defaults database", "WindowMaker");
 		}
 
 		if (shared_dict)
@@ -981,7 +971,7 @@ void wDefaultsCheckDomains(void* arg)
 			if (!WMIsPLDictionary(dict)) {
 				WMReleasePropList(dict);
 				dict = NULL;
-				wwarning(_("Domain %s (%s) of defaults database is corrupted!"),
+				wwarning("Domain %s (%s) of defaults database is corrupted!",
 					 "WMWindowAttributes", w_global.domain.window_attr->path);
 			} else {
 				if (shared_dict) {
@@ -1006,7 +996,7 @@ void wDefaultsCheckDomains(void* arg)
 				}
 			}
 		} else {
-			wwarning(_("could not load domain %s from user defaults database"), "WMWindowAttributes");
+			wwarning("could not load domain %s from user defaults database", "WMWindowAttributes");
 		}
 
 		w_global.domain.window_attr->timestamp = stbuf.st_mtime;
@@ -1212,9 +1202,9 @@ void wKeyTreeRebuild(WScreen *scr)
 /* --------------------------- Local ----------------------- */
 
 #define GET_STRING_OR_DEFAULT(x, var) if (!WMIsPLString(value)) { \
-    wwarning(_("Wrong option format for key \"%s\". Should be %s."), \
+    wwarning("Wrong option format for key \"%s\". Should be %s.", \
     entry->key, x); \
-    wwarning(_("using default \"%s\" instead"), entry->default_value); \
+    wwarning("using default \"%s\" instead", entry->default_value); \
     var = entry->default_value;\
     } else var = WMGetFromPLString(value)\
 
@@ -1241,7 +1231,7 @@ static int string2index(WMPropList *key, WMPropList *val, const char *def, WOpti
 				sizeof(buffer)-strlen(buffer)-1, "\"%s\"", v->string);
 		}
 	}
-	wwarning(_("wrong option value for key \"%s\"; got \"%s\", should be one of %s."),
+	wwarning("wrong option value for key \"%s\"; got \"%s\", should be one of %s.",
 		WMGetFromPLString(key),
 		WMIsPLString(val) ? WMGetFromPLString(val) : "(unknown)",
 		buffer);
@@ -1309,11 +1299,11 @@ static int getBool(WScreen * scr, WDefaultEntry * entry, WMPropList * value, voi
 			else
 				data = 0;
 		} else {
-			wwarning(_("can't convert \"%s\" to boolean for key \"%s\""), val, entry->key);
+			wwarning("can't convert \"%s\" to boolean for key \"%s\"", val, entry->key);
 			if (second_pass == 0) {
 				val = WMGetFromPLString(entry->plvalue);
 				second_pass = 1;
-				wwarning(_("using default \"%s\" instead"), val);
+				wwarning("using default \"%s\" instead", val);
 				goto again;
 			}
 			return False;
@@ -1339,9 +1329,9 @@ static int getInt(WScreen * scr, WDefaultEntry * entry, WMPropList * value, void
 	GET_STRING_OR_DEFAULT("Integer", val);
 
 	if (sscanf(val, "%i", &data) != 1) {
-		wwarning(_("can't convert \"%s\" to integer for key \"%s\""), val, entry->key);
+		wwarning("can't convert \"%s\" to integer for key \"%s\"", val, entry->key);
 		val = WMGetFromPLString(entry->plvalue);
-		wwarning(_("using default \"%s\" instead"), val);
+		wwarning("using default \"%s\" instead", val);
 		if (sscanf(val, "%i", &data) != 1) {
 			return False;
 		}
@@ -1364,11 +1354,11 @@ static int getCoord(WScreen * scr, WDefaultEntry * entry, WMPropList * value, vo
 
  again:
 	if (!WMIsPLArray(value)) {
-		wwarning(_("Wrong option format for key \"%s\". Should be %s."), entry->key, "Coordinate");
+		wwarning("Wrong option format for key \"%s\". Should be %s.", entry->key, "Coordinate");
 		if (changed == 0) {
 			value = entry->plvalue;
 			changed = 1;
-			wwarning(_("using default \"%s\" instead"), entry->default_value);
+			wwarning("using default \"%s\" instead", entry->default_value);
 			goto again;
 		}
 		return False;
@@ -1376,11 +1366,11 @@ static int getCoord(WScreen * scr, WDefaultEntry * entry, WMPropList * value, vo
 
 	nelem = WMGetPropListItemCount(value);
 	if (nelem != 2) {
-		wwarning(_("Incorrect number of elements in array for key \"%s\"."), entry->key);
+		wwarning("Incorrect number of elements in array for key \"%s\".", entry->key);
 		if (changed == 0) {
 			value = entry->plvalue;
 			changed = 1;
-			wwarning(_("using default \"%s\" instead"), entry->default_value);
+			wwarning("using default \"%s\" instead", entry->default_value);
 			goto again;
 		}
 		return False;
@@ -1390,11 +1380,11 @@ static int getCoord(WScreen * scr, WDefaultEntry * entry, WMPropList * value, vo
 	elem_y = WMGetFromPLArray(value, 1);
 
 	if (!elem_x || !elem_y || !WMIsPLString(elem_x) || !WMIsPLString(elem_y)) {
-		wwarning(_("Wrong value for key \"%s\". Should be Coordinate."), entry->key);
+		wwarning("Wrong value for key \"%s\". Should be Coordinate.", entry->key);
 		if (changed == 0) {
 			value = entry->plvalue;
 			changed = 1;
-			wwarning(_("using default \"%s\" instead"), entry->default_value);
+			wwarning("using default \"%s\" instead", entry->default_value);
 			goto again;
 		}
 		return False;
@@ -1404,11 +1394,11 @@ static int getCoord(WScreen * scr, WDefaultEntry * entry, WMPropList * value, vo
 	val_y = WMGetFromPLString(elem_y);
 
 	if (sscanf(val_x, "%i", &data.x) != 1 || sscanf(val_y, "%i", &data.y) != 1) {
-		wwarning(_("can't convert array to integers for \"%s\"."), entry->key);
+		wwarning("can't convert array to integers for \"%s\".", entry->key);
 		if (changed == 0) {
 			value = entry->plvalue;
 			changed = 1;
-			wwarning(_("using default \"%s\" instead"), entry->default_value);
+			wwarning("using default \"%s\" instead", entry->default_value);
 			goto again;
 		}
 		return False;
@@ -1512,7 +1502,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 		val = WMGetFromPLString(elem);
 
 		if (!XParseColor(dpy, scr->w_colormap, val, &color)) {
-			wwarning(_("\"%s\" is not a valid color name"), val);
+			wwarning("\"%s\" is not a valid color name", val);
 			return NULL;
 		}
 
@@ -1524,7 +1514,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 		int type;
 
 		if (nelem != 3) {
-			wwarning(_("bad number of arguments in gradient specification"));
+			wwarning("bad number of arguments in gradient specification");
 			return NULL;
 		}
 
@@ -1542,7 +1532,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 		val = WMGetFromPLString(elem);
 
 		if (!XParseColor(dpy, scr->w_colormap, val, &xcolor)) {
-			wwarning(_("\"%s\" is not a valid color name"), val);
+			wwarning("\"%s\" is not a valid color name", val);
 			return NULL;
 		}
 		color1.alpha = 255;
@@ -1558,7 +1548,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 		val = WMGetFromPLString(elem);
 
 		if (!XParseColor(dpy, scr->w_colormap, val, &xcolor)) {
-			wwarning(_("\"%s\" is not a valid color name"), val);
+			wwarning("\"%s\" is not a valid color name", val);
 			return NULL;
 		}
 		color2.alpha = 255;
@@ -1575,7 +1565,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 		int i;
 
 		if (nelem != 7) {
-			wwarning(_("bad number of arguments in gradient specification"));
+			wwarning("bad number of arguments in gradient specification");
 			return NULL;
 		}
 
@@ -1587,7 +1577,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 			val = WMGetFromPLString(elem);
 
 			if (!XParseColor(dpy, scr->w_colormap, val, &xcolor)) {
-				wwarning(_("\"%s\" is not a valid color name"), val);
+				wwarning("\"%s\" is not a valid color name", val);
 				return NULL;
 			}
 			colors1[i].alpha = 255;
@@ -1609,7 +1599,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 			val = WMGetFromPLString(elem);
 
 			if (!XParseColor(dpy, scr->w_colormap, val, &xcolor)) {
-				wwarning(_("\"%s\" is not a valid color name"), val);
+				wwarning("\"%s\" is not a valid color name", val);
 				return NULL;
 			}
 			colors2[i].alpha = 255;
@@ -1633,7 +1623,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 		int type;
 
 		if (nelem < 3) {
-			wwarning(_("too few arguments in multicolor gradient specification"));
+			wwarning("too few arguments in multicolor gradient specification");
 			return NULL;
 		}
 
@@ -1660,7 +1650,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 			val = WMGetFromPLString(elem);
 
 			if (!XParseColor(dpy, scr->w_colormap, val, &color)) {
-				wwarning(_("\"%s\" is not a valid color name"), val);
+				wwarning("\"%s\" is not a valid color name", val);
 				for (--i; i >= 0; --i) {
 					wfree(colors[i]);
 				}
@@ -1699,7 +1689,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 		val = WMGetFromPLString(elem);
 
 		if (!XParseColor(dpy, scr->w_colormap, val, &color)) {
-			wwarning(_("\"%s\" is not a valid color name"), val);
+			wwarning("\"%s\" is not a valid color name", val);
 			return NULL;
 		}
 
@@ -1725,7 +1715,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 			style = WTEX_TDGRADIENT;
 
 		if (nelem != 5) {
-			wwarning(_("bad number of arguments in textured gradient specification"));
+			wwarning("bad number of arguments in textured gradient specification");
 			return NULL;
 		}
 
@@ -1736,7 +1726,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 		val = WMGetFromPLString(elem);
 
 		if (!XParseColor(dpy, scr->w_colormap, val, &xcolor)) {
-			wwarning(_("\"%s\" is not a valid color name"), val);
+			wwarning("\"%s\" is not a valid color name", val);
 			return NULL;
 		}
 		color1.alpha = 255;
@@ -1752,7 +1742,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 		val = WMGetFromPLString(elem);
 
 		if (!XParseColor(dpy, scr->w_colormap, val, &xcolor)) {
-			wwarning(_("\"%s\" is not a valid color name"), val);
+			wwarning("\"%s\" is not a valid color name", val);
 			return NULL;
 		}
 		color2.alpha = 255;
@@ -1768,7 +1758,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 			val = WMGetFromPLString(elem);
 
 		if (!val || (opacity = atoi(val)) < 0 || opacity > 255) {
-			wwarning(_("bad opacity value for tgradient texture \"%s\". Should be [0..255]"), val);
+			wwarning("bad opacity value for tgradient texture \"%s\". Should be [0..255]", val);
 			opacity = 128;
 		}
 
@@ -1785,7 +1775,7 @@ static WTexture *parse_texture(WScreen * scr, WMPropList * pl)
 		wwarning("function texture support has been removed");
 		return NULL;
 	} else {
-		wwarning(_("invalid texture type %s"), val);
+		wwarning("invalid texture type %s", val);
 		return NULL;
 	}
 	return texture;
@@ -1798,11 +1788,11 @@ static int getTexture(WScreen * scr, WDefaultEntry * entry, WMPropList * value, 
 
  again:
 	if (!WMIsPLArray(value)) {
-		wwarning(_("Wrong option format for key \"%s\". Should be %s."), entry->key, "Texture");
+		wwarning("Wrong option format for key \"%s\". Should be %s.", entry->key, "Texture");
 		if (changed == 0) {
 			value = entry->plvalue;
 			changed = 1;
-			wwarning(_("using default \"%s\" instead"), entry->default_value);
+			wwarning("using default \"%s\" instead", entry->default_value);
 			goto again;
 		}
 		return False;
@@ -1814,12 +1804,12 @@ static int getTexture(WScreen * scr, WDefaultEntry * entry, WMPropList * value, 
 		pl = WMGetFromPLArray(value, 0);
 		if (!pl || !WMIsPLString(pl) || !WMGetFromPLString(pl)
 		    || strcasecmp(WMGetFromPLString(pl), "solid") != 0) {
-			wwarning(_("Wrong option format for key \"%s\". Should be %s."),
+			wwarning("Wrong option format for key \"%s\". Should be %s.",
 				 entry->key, "Solid Texture");
 
 			value = entry->plvalue;
 			changed = 1;
-			wwarning(_("using default \"%s\" instead"), entry->default_value);
+			wwarning("using default \"%s\" instead", entry->default_value);
 			goto again;
 		}
 	}
@@ -1827,11 +1817,11 @@ static int getTexture(WScreen * scr, WDefaultEntry * entry, WMPropList * value, 
 	texture = parse_texture(scr, value);
 
 	if (!texture) {
-		wwarning(_("Error in texture specification for key \"%s\""), entry->key);
+		wwarning("Error in texture specification for key \"%s\"", entry->key);
 		if (changed == 0) {
 			value = entry->plvalue;
 			changed = 1;
-			wwarning(_("using default \"%s\" instead"), entry->default_value);
+			wwarning("using default \"%s\" instead", entry->default_value);
 			goto again;
 		}
 		return False;
@@ -1859,12 +1849,12 @@ static int getWSBackground(WScreen * scr, WDefaultEntry * entry, WMPropList * va
 
  again:
 	if (!WMIsPLArray(value)) {
-		wwarning(_("Wrong option format for key \"%s\". Should be %s."),
+		wwarning("Wrong option format for key \"%s\". Should be %s.",
 			 "WorkspaceBack", "Texture or None");
 		if (changed == 0) {
 			value = entry->plvalue;
 			changed = 1;
-			wwarning(_("using default \"%s\" instead"), entry->default_value);
+			wwarning("using default \"%s\" instead", entry->default_value);
 			goto again;
 		}
 		return False;
@@ -1876,11 +1866,11 @@ static int getWSBackground(WScreen * scr, WDefaultEntry * entry, WMPropList * va
 	if (nelem > 0) {
 		elem = WMGetFromPLArray(value, 0);
 		if (!elem || !WMIsPLString(elem)) {
-			wwarning(_("Wrong type for workspace background. Should be a texture type."));
+			wwarning("Wrong type for workspace background. Should be a texture type.");
 			if (changed == 0) {
 				value = entry->plvalue;
 				changed = 1;
-				wwarning(_("using default \"%s\" instead"), entry->default_value);
+				wwarning("using default \"%s\" instead", entry->default_value);
 				goto again;
 			}
 			return False;
@@ -1908,12 +1898,12 @@ getWSSpecificBackground(WScreen * scr, WDefaultEntry * entry, WMPropList * value
 
  again:
 	if (!WMIsPLArray(value)) {
-		wwarning(_("Wrong option format for key \"%s\". Should be %s."),
+		wwarning("Wrong option format for key \"%s\". Should be %s.",
 			 "WorkspaceSpecificBack", "an array of textures");
 		if (changed == 0) {
 			value = entry->plvalue;
 			changed = 1;
-			wwarning(_("using default \"%s\" instead"), entry->default_value);
+			wwarning("using default \"%s\" instead", entry->default_value);
 			goto again;
 		}
 		return False;
@@ -1926,7 +1916,7 @@ getWSSpecificBackground(WScreen * scr, WDefaultEntry * entry, WMPropList * value
 		while (nelem--) {
 			elem = WMGetFromPLArray(value, nelem);
 			if (!elem || !WMIsPLArray(elem)) {
-				wwarning(_("Wrong type for background of workspace %i. Should be a texture."),
+				wwarning("Wrong type for background of workspace %i. Should be a texture.",
 					 nelem);
 			}
 		}
@@ -1967,7 +1957,7 @@ static int getFont(WScreen * scr, WDefaultEntry * entry, WMPropList * value, voi
 		font = WMCreateFont(scr->wmscreen, "fixed");
 
 	if (!font) {
-		wfatal(_("could not load any usable font!!!"));
+		wfatal("could not load any usable font!!!");
 		exit(1);
 	}
 
@@ -1992,11 +1982,11 @@ static int getColor(WScreen * scr, WDefaultEntry * entry, WMPropList * value, vo
 
  again:
 	if (!wGetColor(scr, val, &color)) {
-		wwarning(_("could not get color for key \"%s\""), entry->key);
+		wwarning("could not get color for key \"%s\"", entry->key);
 		if (second_pass == 0) {
 			val = WMGetFromPLString(entry->plvalue);
 			second_pass = 1;
-			wwarning(_("using default \"%s\" instead"), val);
+			wwarning("using default \"%s\" instead", val);
 			goto again;
 		}
 		return False;
@@ -2030,7 +2020,7 @@ static Bool parseOneKey(WDefaultEntry *entry, const char *token,
 		*k = 0;
 		mod = wXModifierFromKey(b);
 		if (mod < 0) {
-			wwarning(_("%s: invalid key modifier \"%s\""), entry->key, b);
+			wwarning("%s: invalid key modifier \"%s\"", entry->key, b);
 			return False;
 		}
 		*out_mod |= mod;
@@ -2039,13 +2029,13 @@ static Bool parseOneKey(WDefaultEntry *entry, const char *token,
 
 	ksym = XStringToKeysym(b);
 	if (ksym == NoSymbol) {
-		wwarning(_("%s: invalid kbd shortcut specification \"%s\""), entry->key, token);
+		wwarning("%s: invalid kbd shortcut specification \"%s\"", entry->key, token);
 		return False;
 	}
 
 	*out_code = XKeysymToKeycode(dpy, ksym);
 	if (*out_code == 0) {
-		wwarning(_("%s: invalid key in shortcut \"%s\""), entry->key, token);
+		wwarning("%s: invalid key in shortcut \"%s\"", entry->key, token);
 		return False;
 	}
 
@@ -2130,7 +2120,7 @@ static int getModMask(WScreen * scr, WDefaultEntry * entry, WMPropList * value, 
 
 	mask = wXModifierFromKey(str);
 	if (mask < 0) {
-		wwarning(_("%s: modifier key %s is not valid"), entry->key, str);
+		wwarning("%s: modifier key %s is not valid", entry->key, str);
 		mask = 0;
 		return False;
 	}
@@ -2237,13 +2227,13 @@ static void check_bitmap_status(int status, const char *filename, Pixmap bitmap)
 {
 	switch (status) {
 	case BitmapOpenFailed:
-		wwarning(_("failed to open bitmap file \"%s\""), filename);
+		wwarning("failed to open bitmap file \"%s\"", filename);
 		break;
 	case BitmapFileInvalid:
-		wwarning(_("\"%s\" is not a valid bitmap file"), filename);
+		wwarning("\"%s\" is not a valid bitmap file"	, filename);
 		break;
 	case BitmapNoMemory:
-		wwarning(_("out of memory reading bitmap file \"%s\""), filename);
+		wwarning("out of memory reading bitmap file \"%s\"", filename);
 		break;
 	case BitmapSuccess:
 		XFreePixmap(dpy, bitmap);
@@ -2281,7 +2271,7 @@ static int parse_cursor(WScreen * scr, WMPropList * pl, Cursor * cursor)
 		int cursor_id = CURSOR_ID_NONE;
 
 		if (nelem != 2) {
-			wwarning(_("bad number of arguments in cursor specification"));
+			wwarning("bad number of arguments in cursor specification");
 			return (status);
 		}
 		elem = WMGetFromPLArray(pl, 1);
@@ -2297,7 +2287,7 @@ static int parse_cursor(WScreen * scr, WMPropList * pl, Cursor * cursor)
 			}
 		}
 		if (CURSOR_ID_NONE == cursor_id) {
-			wwarning(_("unknown builtin cursor name \"%s\""), val);
+			wwarning("unknown builtin cursor name \"%s\"", val);
 		} else {
 			*cursor = XCreateFontCursor(dpy, cursor_id);
 			status = 1;
@@ -2314,7 +2304,7 @@ static int parse_cursor(WScreen * scr, WMPropList * pl, Cursor * cursor)
 		XColor fg, bg;
 
 		if (nelem != 3) {
-			wwarning(_("bad number of arguments in cursor specification"));
+			wwarning("bad number of arguments in cursor specification");
 			return (status);
 		}
 		elem = WMGetFromPLArray(pl, 1);
@@ -2324,7 +2314,7 @@ static int parse_cursor(WScreen * scr, WMPropList * pl, Cursor * cursor)
 		val = WMGetFromPLString(elem);
 		bitmap_name = FindImage(wPreferences.pixmap_path, val);
 		if (!bitmap_name) {
-			wwarning(_("could not find cursor bitmap file \"%s\""), val);
+			wwarning("could not find cursor bitmap file \"%s\"", val);
 			return (status);
 		}
 		elem = WMGetFromPLArray(pl, 2);
@@ -2336,7 +2326,7 @@ static int parse_cursor(WScreen * scr, WMPropList * pl, Cursor * cursor)
 		mask_name = FindImage(wPreferences.pixmap_path, val);
 		if (!mask_name) {
 			wfree(bitmap_name);
-			wwarning(_("could not find cursor bitmap file \"%s\""), val);
+			wwarning("could not find cursor bitmap file \"%s\"", val);
 			return (status);
 		}
 		mask_status = XReadBitmapFile(dpy, scr->w_win, mask_name, &w, &h, &mask, &x, &y);
@@ -2365,23 +2355,23 @@ static int getCursor(WScreen * scr, WDefaultEntry * entry, WMPropList * value, v
 
  again:
 	if (!WMIsPLArray(value)) {
-		wwarning(_("Wrong option format for key \"%s\". Should be %s."),
+		wwarning("Wrong option format for key \"%s\". Should be %s.",
 			 entry->key, "cursor specification");
 		if (!changed) {
 			value = entry->plvalue;
 			changed = 1;
-			wwarning(_("using default \"%s\" instead"), entry->default_value);
+			wwarning("using default \"%s\" instead", entry->default_value);
 			goto again;
 		}
 		return (False);
 	}
 	status = parse_cursor(scr, value, &cursor);
 	if (!status) {
-		wwarning(_("Error in cursor specification for key \"%s\""), entry->key);
+		wwarning("Error in cursor specification for key \"%s\"", entry->key);
 		if (!changed) {
 			value = entry->plvalue;
 			changed = 1;
-			wwarning(_("using default \"%s\" instead"), entry->default_value);
+			wwarning("using default \"%s\" instead", entry->default_value);
 			goto again;
 		}
 		return (False);
@@ -2448,7 +2438,7 @@ static int setIconTile(WScreen * scr, WDefaultEntry * entry, void *tdata, void *
 				  wPreferences.icon_size, ((*texture)->any.type & WREL_BORDER_MASK)
 				  ? WREL_ICON : WREL_FLAT);
 	if (!img) {
-		wwarning(_("could not render texture for icon background"));
+		wwarning("could not render texture for icon background");
 		if (!entry->addr)
 			wTextureDestroy(scr, *texture);
 		return 0;
@@ -2756,7 +2746,7 @@ static int setWorkspaceBack(WScreen * scr, WDefaultEntry * entry, void *tdata, v
 				snprintf(command, len, "wmsetbg %s -p '%s' &", dither, text);
 			ExecuteShellCommand(scr, command);
 		} else
-			wwarning(_("Invalid arguments for background \"%s\""), text);
+			wwarning("Invalid arguments for background \"%s\"", text);
 		wfree(text);
 	}
 	WMReleasePropList(value);
@@ -2965,18 +2955,18 @@ static int setSwPOptions(WScreen * scr, WDefaultEntry * entry, void *tdata, void
 	switch (WMGetPropListItemCount(array)) {
 	case 4:
 		if (!WMIsPLString(WMGetFromPLArray(array, 1))) {
-			wwarning(_("Invalid arguments for option \"%s\""), entry->key);
+			wwarning("Invalid arguments for option \"%s\"", entry->key);
 			break;
 		} else
 			path = FindImage(wPreferences.pixmap_path, WMGetFromPLString(WMGetFromPLArray(array, 1)));
 
 		if (!path) {
-			wwarning(_("Could not find image \"%s\" for option \"%s\""),
+			wwarning("Could not find image \"%s\" for option \"%s\"",
 				 WMGetFromPLString(WMGetFromPLArray(array, 1)), entry->key);
 		} else {
 			bgimage = RLoadImage(scr->rcontext, path, 0);
 			if (!bgimage) {
-				wwarning(_("Could not load image \"%s\" for option \"%s\""), path, entry->key);
+				wwarning("Could not load image \"%s\" for option \"%s\"", path, entry->key);
 				wfree(path);
 			} else {
 				wfree(path);
@@ -2986,7 +2976,7 @@ static int setSwPOptions(WScreen * scr, WDefaultEntry * entry, void *tdata, void
 
 				if (cwidth <= 0 || cheight <= 0 ||
 				    cwidth >= bgimage->width - 2 || cheight >= bgimage->height - 2)
-					wwarning(_("Invalid split sizes for switch panel back image."));
+					wwarning("Invalid split sizes for switch panel back image.");
 				else {
 					int i;
 					int swidth, theight;
@@ -3036,13 +3026,13 @@ static int setSwPOptions(WScreen * scr, WDefaultEntry * entry, void *tdata, void
 
 	case 1:
 		if (!WMIsPLString(WMGetFromPLArray(array, 0))) {
-			wwarning(_("Invalid arguments for option \"%s\""), entry->key);
+			wwarning("Invalid arguments for option \"%s\"", entry->key);
 			break;
 		} else
 			path = FindImage(wPreferences.pixmap_path, WMGetFromPLString(WMGetFromPLArray(array, 0)));
 
 		if (!path) {
-			wwarning(_("Could not find image \"%s\" for option \"%s\""),
+			wwarning("Could not find image \"%s\" for option \"%s\"",
 				 WMGetFromPLString(WMGetFromPLArray(array, 0)), entry->key);
 		} else {
 			if (prefs->swtileImage)
@@ -3050,14 +3040,14 @@ static int setSwPOptions(WScreen * scr, WDefaultEntry * entry, void *tdata, void
 
 			prefs->swtileImage = RLoadImage(scr->rcontext, path, 0);
 			if (!prefs->swtileImage) {
-				wwarning(_("Could not load image \"%s\" for option \"%s\""), path, entry->key);
+				wwarning("Could not load image \"%s\" for option \"%s\"", path, entry->key);
 			}
 			wfree(path);
 		}
 		break;
 
 	default:
-		wwarning(_("Invalid number of arguments for option \"%s\""), entry->key);
+		wwarning("Invalid number of arguments for option \"%s\"", entry->key);
 		break;
 	}
 
@@ -3073,7 +3063,7 @@ static int setModifierKeyLabels(WScreen *, WDefaultEntry * entry, void *tdata, v
 	struct WPreferences *prefs = foo;
 
 	if (!WMIsPLArray(array) || WMGetPropListItemCount(array) != 7) {
-		wwarning(_("Value for option \"%s\" must be an array of 7 strings"), entry->key);
+		wwarning("Value for option \"%s\" must be an array of 7 strings", entry->key);
 		WMReleasePropList(array);
 		return 0;
 	}
@@ -3085,7 +3075,7 @@ static int setModifierKeyLabels(WScreen *, WDefaultEntry * entry, void *tdata, v
 		if (WMIsPLString(WMGetFromPLArray(array, i))) {
 			prefs->modifier_labels[i] = wstrdup(WMGetFromPLString(WMGetFromPLArray(array, i)));
 		} else {
-			wwarning(_("Invalid argument for option \"%s\" item %d"), entry->key, i);
+			wwarning("Invalid argument for option \"%s\" item %d", entry->key, i);
 			prefs->modifier_labels[i] = NULL;
 		}
 	}
@@ -3102,7 +3092,7 @@ static int setModifierShortKeyLabels(WScreen *, WDefaultEntry * entry, void *tda
 	struct WPreferences *prefs = foo;
 
 	if (!WMIsPLArray(array) || WMGetPropListItemCount(array) != 9) {
-		wwarning(_("Value for option \"%s\" must be an array of 9 strings"), entry->key);
+		wwarning("Value for option \"%s\" must be an array of 9 strings", entry->key);
 		WMReleasePropList(array);
 		return 0;
 	}
@@ -3114,12 +3104,12 @@ static int setModifierShortKeyLabels(WScreen *, WDefaultEntry * entry, void *tda
 		if (WMIsPLString(WMGetFromPLArray(array, i))) {
 			prefs->modifier_short_labels[i] = wstrdup(WMGetFromPLString(WMGetFromPLArray(array, i)));
 			if (prefs->modifier_short_labels[i][0] == '\0') {
-				wwarning(_("Invalid argument for option \"%s\" item %d, cannot be empty"), entry->key, i);
+				wwarning("Invalid argument for option \"%s\" item %d, cannot be empty", entry->key, i);
 				wfree(prefs->modifier_short_labels[i]);
 				prefs->modifier_short_labels[i] = NULL;
 			}
 		} else {
-			wwarning(_("Invalid argument for option \"%s\" item %d"), entry->key, i);
+			wwarning("Invalid argument for option \"%s\" item %d", entry->key, i);
 			prefs->modifier_short_labels[i] = NULL;
 		}
 	}
@@ -3136,7 +3126,7 @@ static int setHotCornerActions(WScreen *, WDefaultEntry * entry, void *tdata, vo
 	struct WPreferences *prefs = foo;
 
 	if (!WMIsPLArray(array) || WMGetPropListItemCount(array) != 4) {
-		wwarning(_("Value for option \"%s\" must be an array of 4 strings"), entry->key);
+		wwarning("Value for option \"%s\" must be an array of 4 strings", entry->key);
 		WMReleasePropList(array);
 		return 0;
 	}
@@ -3153,7 +3143,7 @@ static int setHotCornerActions(WScreen *, WDefaultEntry * entry, void *tdata, vo
 			else
 				prefs->hot_corner_actions[i] = NULL;
 		} else {
-			wwarning(_("Invalid argument for option \"%s\" item %d"), entry->key, i);
+			wwarning("Invalid argument for option \"%s\" item %d", entry->key, i);
 			prefs->hot_corner_actions[i] = NULL;
 		}
 	}

@@ -322,12 +322,12 @@ static RImage * get_texture_image(WScreen *scr, const char *pixmap_file)
 
 	file = FindImage(wPreferences.pixmap_path, pixmap_file);
 	if (!file) {
-		wwarning(_("image file \"%s\" used as texture could not be found."), pixmap_file);
+		wwarning("image file \"%s\" used as texture could not be found.", pixmap_file);
 		return NULL;
 	}
 	image = RLoadImage(scr->rcontext, file, 0);
 	if (!image) {
-		wwarning(_("could not load texture pixmap \"%s\":%s"), file, RMessageForError(RErrorCode));
+		wwarning("could not load texture pixmap \"%s\":%s", file, RMessageForError(RErrorCode));
 		wfree(file);
 		return NULL;
 	}
@@ -445,11 +445,11 @@ RImage *wTextureRenderImage(WTexture * texture, int width, int height, int relie
 	if (!image) {
 		RColor gray;
 
-		wwarning(_("could not render texture: %s"), RMessageForError(RErrorCode));
+		wwarning("could not render texture: %s", RMessageForError(RErrorCode));
 
 		image = RCreateImage(width, height, False);
 		if (image == NULL) {
-			wwarning(_("could not allocate image buffer"));
+			wwarning("could not allocate image buffer");
 			return NULL;
 		}
 

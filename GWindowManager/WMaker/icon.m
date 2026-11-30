@@ -291,7 +291,7 @@ static void icon_update_pixmap(WIcon *icon, RImage *image)
 	}
 
 	if (!RConvertImage(scr->rcontext, tile, &pixmap))
-		wwarning(_("error rendering image:%s"), RMessageForError(RErrorCode));
+		wwarning("error rendering image:%s", RMessageForError(RErrorCode));
 
 	RReleaseImage(tile);
 
@@ -374,31 +374,6 @@ char *get_name_for_instance_class(const char *wm_instance, const char *wm_class)
 	return suffix;
 }
 
-static char *get_icon_cache_path(void)
-{
-	const char *prefix;
-	char *path;
-	int ret;
-
-	prefix = wuserdatapath();
-	path = wstrconcat(prefix, CACHE_ICON_PATH "/");
-
-	/* If the folder exists, exit */
-	if (access(path, F_OK) == 0)
-		return path;
-
-	/* Create the folder */
-	ret = wmkdirhier(path);
-
-	/* Exit 1 on success, 0 on failure */
-	if (ret == 1)
-		return path;
-
-	/* Fail */
-	wfree(path);
-	return NULL;
-}
-
 static RImage *get_wwindow_image_from_wmhints(WWindow *wwin, WIcon *icon)
 {
 	RImage *image = NULL;
@@ -411,24 +386,6 @@ static RImage *get_wwindow_image_from_wmhints(WWindow *wwin, WIcon *icon)
 						 ? hints->icon_mask : None);
 
 	return image;
-}
-
-void remove_cache_icon(char *filename)
-{
-	char *cachepath;
-
-	if (!filename)
-		return;
-
-	cachepath = get_icon_cache_path();
-	if (!cachepath)
-		return;
-
-	/* Filename check/parse could be here */
-	if (!strncmp(filename, cachepath, strlen(cachepath)))
-		unlink(filename);
-
-	wfree(cachepath);
 }
 
 static void cycleColor(void *data)
@@ -487,17 +444,6 @@ static void unset_icon_image(WIcon *icon)
 		RReleaseImage(icon->file_image);
 		icon->file_image = NULL;
 	}
-}
-
-void set_icon_image_from_image(WIcon *icon, RImage *image)
-{
-	if (!icon)
-		return;
-
-	unset_icon_image(icon);
-
-	icon->file_image = NULL;
-	icon->file_image = image;
 }
 
 void set_icon_minipreview(WIcon *icon, RImage *image)

@@ -658,7 +658,7 @@ renderTexture(WScreen * scr, WTexture * texture, int width, int height,
 
 	img = wTextureRenderImage(texture, width, height, WREL_FLAT);
 	if (!img) {
-		wwarning(_("could not render texture: %s"), RMessageForError(RErrorCode));
+		wwarning("could not render texture: %s", RMessageForError(RErrorCode));
 		return;
 	}
 
@@ -681,7 +681,7 @@ renderTexture(WScreen * scr, WTexture * texture, int width, int height,
 		if (limg) {
 			RBevelImage(limg, RBEV_RAISED2);
 			if (!RConvertImage(scr->rcontext, limg, lbutton))
-				wwarning(_("error rendering image:%s"), RMessageForError(RErrorCode));
+				wwarning("error rendering image:%s", RMessageForError(RErrorCode));
 
 			x += limg->width;
 			w -= limg->width;
@@ -691,7 +691,7 @@ renderTexture(WScreen * scr, WTexture * texture, int width, int height,
 		if (timg) {
 			RBevelImage(timg, RBEV_RAISED2);
 			if (!RConvertImage(scr->rcontext, timg, languagebutton))
-				wwarning(_("error rendering image:%s"), RMessageForError(RErrorCode));
+				wwarning("error rendering image:%s", RMessageForError(RErrorCode));
 
 			x += timg->width;
 			w -= timg->width;
@@ -707,7 +707,7 @@ renderTexture(WScreen * scr, WTexture * texture, int width, int height,
 		if (rimg) {
 			RBevelImage(rimg, RBEV_RAISED2);
 			if (!RConvertImage(scr->rcontext, rimg, rbutton))
-				wwarning(_("error rendering image:%s"), RMessageForError(RErrorCode));
+				wwarning("error rendering image:%s", RMessageForError(RErrorCode));
 
 			w -= rimg->width;
 			RReleaseImage(rimg);
@@ -718,20 +718,20 @@ renderTexture(WScreen * scr, WTexture * texture, int width, int height,
 			RBevelImage(mimg, RBEV_RAISED2);
 
 			if (!RConvertImage(scr->rcontext, mimg, title))
-				wwarning(_("error rendering image:%s"), RMessageForError(RErrorCode));
+				wwarning("error rendering image:%s", RMessageForError(RErrorCode));
 
 			RReleaseImage(mimg);
 		} else {
 			RBevelImage(img, RBEV_RAISED2);
 
 			if (!RConvertImage(scr->rcontext, img, title))
-				wwarning(_("error rendering image:%s"), RMessageForError(RErrorCode));
+				wwarning("error rendering image:%s", RMessageForError(RErrorCode));
 		}
 	} else {
 		RBevelImage(img, RBEV_RAISED2);
 
 		if (!RConvertImage(scr->rcontext, img, title))
-			wwarning(_("error rendering image:%s"), RMessageForError(RErrorCode));
+			wwarning("error rendering image:%s", RMessageForError(RErrorCode));
 	}
 
 	RReleaseImage(img);
@@ -748,7 +748,7 @@ renderResizebarTexture(WScreen * scr, WTexture * texture, int width, int height,
 
 	img = wTextureRenderImage(texture, width, height, WREL_FLAT);
 	if (!img) {
-		wwarning(_("could not render texture: %s"), RMessageForError(RErrorCode));
+		wwarning("could not render texture: %s", RMessageForError(RErrorCode));
 		return;
 	}
 
@@ -776,7 +776,7 @@ renderResizebarTexture(WScreen * scr, WTexture * texture, int width, int height,
 #endif				/* SHADOW_RESIZEBAR */
 
 	if (!RConvertImage(scr->rcontext, img, pmap))
-		wwarning(_("error rendering image: %s"), RMessageForError(RErrorCode));
+		wwarning("error rendering image: %s", RMessageForError(RErrorCode));
 
 	RReleaseImage(img);
 }

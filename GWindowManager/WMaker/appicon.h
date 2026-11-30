@@ -67,11 +67,7 @@ void wAppIconMove(WAppIcon *aicon, int x, int y);
 void create_appicon_for_application(WApplication *wapp, WWindow *wwin);
 void removeAppIconFor(WApplication * wapp);
 void paint_app_icon(WApplication *wapp);
-void unpaint_app_icon(WApplication *wapp);
 void wApplicationExtractDirPackIcon(const char *path, const char *wm_instance,
 				    const char *wm_class);
-WAppIcon *wAppIconFor(Window window);
-
-void appIconMouseDown(WObjDescriptor * desc, XEvent * event);
 
 #endif

@@ -1429,7 +1429,7 @@ static WWindow *recursiveTransientFor(WWindow *wwin)
 		i--;
 	}
 	if (i == 0 && wwin) {
-		wwarning(_("window \"%s\" has a severely broken WM_TRANSIENT_FOR hint"),
+		wwarning("window \"%s\" has a severely broken WM_TRANSIENT_FOR hint",
 		         wwin->frame->title);
 		return NULL;
 	}
@@ -1539,7 +1539,7 @@ void wIconifyWindow(WWindow *wwin)
 						snprintf(title_buf, sizeof(title_buf), "(id=0x%lx)", wwin->client_win);
 						title = title_buf;
 					}
-					wwarning(_("creation of mini-preview failed for window \"%s\""), title);
+					wwarning("creation of mini-preview failed for window \"%s\"", title);
 				}
 			}
 		}
@@ -2063,49 +2063,6 @@ void wUnhideApplication(WApplication *wapp, Bool miniwindows, Bool bringToCurren
 #ifdef HIDDENDOT
 	wAppIconPaint(wapp->app_icon);
 #endif
-}
-
-void wShowAllWindows(WScreen *scr)
-{
-	WWindow *wwin, *old_foc;
-	WApplication *wapp;
-
-	old_foc = wwin = scr->focused_window;
-	while (wwin) {
-		if (!wwin->flags.internal_window &&
-		    (scr->current_workspace == wwin->frame->workspace || IS_OMNIPRESENT(wwin))) {
-			if (wwin->flags.miniaturized) {
-				wwin->flags.skip_next_animation = 1;
-				wDeiconifyWindow(wwin);
-			} else if (wwin->flags.hidden) {
-				wapp = wApplicationOf(wwin->main_window);
-				if (wapp) {
-					wUnhideApplication(wapp, False, False);
-				} else {
-					wwin->flags.skip_next_animation = 1;
-					wDeiconifyWindow(wwin);
-				}
-			}
-		}
-		wwin = wwin->prev;
-	}
-	wSetFocusTo(scr, old_foc);
-	/*wRaiseFrame(old_foc->frame->core); */
-}
-
-void wRefreshDesktop(WScreen *scr)
-{
-	Window win;
-	XSetWindowAttributes attr;
-
-	attr.backing_store = NotUseful;
-	attr.save_under = False;
-	win = XCreateWindow(dpy, scr->root_win, 0, 0, scr->scr_width,
-			    scr->scr_height, 0, CopyFromParent, CopyFromParent,
-			    (Visual *) CopyFromParent, CWBackingStore | CWSaveUnder, &attr);
-	XMapRaised(dpy, win);
-	XDestroyWindow(dpy, win);
-	XFlush(dpy);
 }
 
 void wArrangeIcons(WScreen *scr, Bool arrangeAll)

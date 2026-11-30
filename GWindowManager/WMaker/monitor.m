@@ -48,7 +48,7 @@ static int showCrashDialog(int sig)
 		XCloseDisplay(dpy);
 		dpy = NULL;
 	} else {
-		werror(_("cannot open connection for crashing dialog panel. Aborting."));
+		werror("cannot open connection for crashing dialog panel. Aborting.");
 		crashAction = WMAbort;
 	}
 
@@ -78,17 +78,17 @@ int MonitorLoop(int argc, char **argv)
 		pid = fork();
 		if (pid == 0) {
 			execvp(child_argv[0], child_argv);
-			werror(_("Error respawning Window Maker"));
+			werror("Error respawning Window Maker");
 			exit(1);
 		} else if (pid < 0) {
-			werror(_("Error respawning Window Maker"));
+			werror("Error respawning Window Maker");
 			exit(1);
 		}
 
 		do {
 			exited = waitpid(-1, &status, 0);
 			if (exited < 0) {
-				werror(_("Error during monitoring of Window Maker process."));
+				werror("Error during monitoring of Window Maker process.");
 				error = True;
 				break;
 			}
@@ -113,7 +113,7 @@ int MonitorLoop(int argc, char **argv)
 					return 1;
 				}
 			}
-			wwarning(_("Window Maker exited due to a crash (signal %i) and will be restarted."),
+			wwarning("Window Maker exited due to a crash (signal %i) and will be restarted.",
 				 WTERMSIG(status));
 		} else
 			break;

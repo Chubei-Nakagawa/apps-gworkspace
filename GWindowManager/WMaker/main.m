@@ -196,34 +196,23 @@ void Exit(int status)
 	exit(status);
 }
 
-void Restart(char *manager, Bool abortOnFailure)
+void Restart()
 {
 	char *prog = NULL;
 	char *argv[MAX_RESTART_ARGS];
-	int i;
 
-	if (manager && manager[0] != 0) {
-		prog = argv[0] = strtok(manager, " ");
-		for (i = 1; i < MAX_RESTART_ARGS; i++) {
-			argv[i] = strtok(NULL, " ");
-			if (argv[i] == NULL) {
-				break;
-			}
-		}
-	}
 	if (dpy) {
 		XCloseDisplay(dpy);
 		dpy = NULL;
 	}
 	if (!prog) {
 		execvp(Arguments[0], Arguments);
-		wfatal(_("failed to restart Window Maker."));
+		wfatal("failed to restart Window Maker.");
 	} else {
 		execvp(prog, argv);
-		werror(_("could not exec %s"), prog);
+		werror("could not exec %s", prog);
 	}
-	if (abortOnFailure)
-		exit(7);
+	exit(7);
 }
 
 void SetupEnvironment(WScreen * scr)
@@ -242,7 +231,7 @@ void SetupEnvironment(WScreen * scr)
 			static Bool message_already_displayed = False;
 
 			if (!message_already_displayed)
-				wwarning(_("the display name has an unexpected syntax: \"%s\""),
+				wwarning("the display name has an unexpected syntax: \"%s\"",
 				         XDisplayName(DisplayName));
 			message_already_displayed = True;
 		} else {
@@ -276,9 +265,9 @@ static void shellCommandHandler(pid_t pid, unsigned int status, void *client_dat
 	if (status == 127) {
 		char *buffer;
 
-		buffer = wstrconcat(_("Could not execute command: "), data->command);
+		buffer = wstrconcat("Could not execute command: ", data->command);
 
-		wMessageDialog(data->scr, _("Error"), buffer, _("OK"), NULL, NULL);
+		wMessageDialog(data->scr, "Error", buffer, "OK", NULL, NULL);
 		wfree(buffer);
 	} else if (status != 127) {
 		/*
@@ -417,7 +406,7 @@ void wAbort(Bool dumpCore)
 		if (scr)
 			RestoreDesktop(scr);
 	}
-	printf(_("%s aborted.\n"), ProgName);
+	printf("%s aborted.\n", ProgName);
 	if (dumpCore)
 		abort();
 	else
@@ -426,26 +415,26 @@ void wAbort(Bool dumpCore)
 
 void print_help()
 {
-	printf(_("Usage: %s [options]\n"), ProgName);
-	puts(_("The Window Maker window manager for the X window system"));
+	printf("Usage: %s [options]\n", ProgName);
+	puts("The Window Maker window manager for the X window system");
 	puts("");
-	puts(_(" -display host:dpy	display to use"));
+	puts(" -display host:dpy	display to use");
 #ifdef USE_ICCCM_WMREPLACE
-	puts(_(" --replace		replace running window manager"));
+	puts(" --replace		replace running window manager");
 #endif
-	puts(_(" --no-autolaunch	do not autolaunch applications"));
-	puts(_(" --dont-restore		do not restore saved session"));
+	puts(" --no-autolaunch	do not autolaunch applications");
+	puts(" --dont-restore		do not restore saved session");
 
-	puts(_(" --locale locale	locale to use"));
+	puts(" --locale locale	locale to use");
 
-	puts(_(" --visual-id visualid	visual id of visual to use"));
-	puts(_(" --static		do not update or save configurations"));
+	puts(" --visual-id visualid	visual id of visual to use");
+	puts(" --static		do not update or save configurations");
 #ifndef HAVE_INOTIFY
-	puts(_(" --no-polling		do not periodically check for configuration updates"));
+	puts(" --no-polling		do not periodically check for configuration updates");
 #endif
-	puts(_(" --global_defaults_path	print the path for default config and exit"));
-	puts(_(" --version		print version and exit"));
-	puts(_(" --help			show this message"));
+	puts(" --global_defaults_path	print the path for default config and exit");
+	puts(" --version		print version and exit");
+	puts(" --help			show this message");
 }
 
 void check_defaults(void)
@@ -455,13 +444,13 @@ void check_defaults(void)
 	path = wdefaultspathfordomain("WindowMaker");
 
 	if (access(path, R_OK) != 0) {
-		wwarning(_("could not find user GNUstep directory (%s)."), path);
+		wwarning("could not find user GNUstep directory (%s).", path);
 
 		if (system("wmaker.inst --batch") != 0) {
-			wwarning(_("There was an error while creating GNUstep directory, please "
-				   "make sure you have installed Window Maker correctly and run wmaker.inst"));
+			wwarning("There was an error while creating GNUstep directory, please "
+				   "make sure you have installed Window Maker correctly and run wmaker.inst");
 		} else {
-			wwarning(_("%s directory created with default configuration."), path);
+			wwarning("%s directory created with default configuration.", path);
 		}
 	}
 

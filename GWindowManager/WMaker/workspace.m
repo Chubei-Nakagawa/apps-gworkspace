@@ -91,7 +91,7 @@ int wWorkspaceNew(WScreen *scr)
 			static size_t name_length;
 
 			if (new_name == NULL) {
-				new_name = _("Workspace %i");
+				new_name = "Workspace %i";
 				name_length = strlen(new_name) + 8;
 			}
 			wspace->name = wmalloc(name_length);
@@ -132,9 +132,9 @@ Bool wWorkspaceDelete(WScreen * scr, int workspace)
 	while (tmp) {
 		if (!IS_OMNIPRESENT(tmp) && tmp->frame->workspace == workspace) {
 			char buf[256];
-			snprintf(buf, sizeof(buf), _("Workspace \"%s\" in use; cannot delete"),
+			snprintf(buf, sizeof(buf), "Workspace \"%s\" in use; cannot delete",
 				 scr->workspaces[workspace]->name);
-			wMessageDialog(scr, _("Error"), buf, _("OK"), NULL, NULL);
+			wMessageDialog(scr, "Error", buf, "OK", NULL, NULL);
 			return False;
 		}
 		tmp = tmp->prev;
@@ -620,7 +620,7 @@ void wWorkspaceRename(WScreen *scr, int workspace, const char *name)
 	tmp = wtrimspace(name);
 
 	if (strlen(tmp) == 0) {
-		snprintf(buf, sizeof(buf), _("Workspace %i"), workspace + 1);
+		snprintf(buf, sizeof(buf), "Workspace %i", workspace + 1);
 	} else {
 		strncpy(buf, tmp, MAX_WORKSPACENAME_WIDTH);
 	}

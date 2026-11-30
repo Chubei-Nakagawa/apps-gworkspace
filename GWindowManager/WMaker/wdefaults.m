@@ -397,7 +397,7 @@ char *get_icon_filename(const char *winstance, const char *wclass, const char *c
 		if (file_name) {
 			file_path = FindImage(wPreferences.icon_path, file_name);
 			if (!file_path)
-				wwarning(_("icon \"%s\" doesn't exist, check your config files"), file_name);
+				wwarning("icon \"%s\" doesn't exist, check your config files", file_name);
 
 			/* FIXME: Here, if file_path does not exist then the icon is still in the
 			 * "icon database" (w_global.domain.window_attr->dictionary), but the file
@@ -428,7 +428,7 @@ RImage *get_rimage_from_file(WScreen *scr, const char *file_name, int max_size)
 
 	image = RLoadImage(scr->rcontext, file_name, 0);
 	if (!image)
-		wwarning(_("error loading image file \"%s\": %s"), file_name,
+		wwarning("error loading image file \"%s\": %s", file_name,
 			 RMessageForError(RErrorCode));
 
 	image = wIconValidateIconSize(image, max_size);
@@ -464,7 +464,7 @@ RImage *get_default_image(WScreen *scr)
 	/* Get the default icon */
 	image = get_rimage_from_file(scr, path, wPreferences.icon_size);
 	if (!image)
-		wwarning(_("could not find default icon \"%s\""), path);
+		wwarning("could not find default icon \"%s\"", path);
 
 	/* Resize the icon to the wPreferences.icon_size size
 	 * usually this function will return early, because size is right */
@@ -533,108 +533,11 @@ char *wDefaultGetIconFile(const char *instance, const char *class, Bool default_
 	return tmp;
 }
 
-void wDefaultChangeIcon(const char *instance, const char *class, const char *file)
-{
-	WDDomain *db = w_global.domain.window_attr;
-	WMPropList *icon_value = NULL, *value, *attr, *key, *def_win, *def_icon = NULL;
-	WMPropList *dict = db->dictionary;
-	int same = 0;
-
-	if (!dict) {
-		dict = WMCreatePLDictionary(NULL, NULL);
-		if (dict)
-			db->dictionary = dict;
-		else
-			return;
-	}
-
-	WMPLSetCaseSensitive(True);
-
-	if (instance && class) {
-		char *buffer;
-
-		buffer = StrConcatDot(instance, class);
-		key = WMCreatePLString(buffer);
-		wfree(buffer);
-	} else if (instance) {
-		key = WMCreatePLString(instance);
-	} else if (class) {
-		key = WMCreatePLString(class);
-	} else {
-		key = WMRetainPropList(AnyWindow);
-	}
-
-	if (file) {
-		value = WMCreatePLString(file);
-		icon_value = WMCreatePLDictionary(AIcon, value, NULL);
-		WMReleasePropList(value);
-
-		def_win = WMGetFromPLDictionary(dict, AnyWindow);
-		if (def_win != NULL)
-			def_icon = WMGetFromPLDictionary(def_win, AIcon);
-
-		if (def_icon && !strcmp(WMGetFromPLString(def_icon), file))
-			same = 1;
-	}
-
-	attr = WMGetFromPLDictionary(dict, key);
-	if (attr != NULL) {
-		if (WMIsPLDictionary(attr)) {
-			if (icon_value != NULL && !same)
-				WMMergePLDictionaries(attr, icon_value, False);
-			else
-				WMRemoveFromPLDictionary(attr, AIcon);
-		}
-	} else if (icon_value != NULL && !same) {
-		WMPutInPLDictionary(dict, key, icon_value);
-	}
-
-	if (!wPreferences.flags.noupdates)
-		UpdateDomainFile(db);
-
-	WMReleasePropList(key);
-	if (icon_value)
-		WMReleasePropList(icon_value);
-
-	WMPLSetCaseSensitive(False);
-}
-
-void wDefaultPurgeInfo(const char *instance, const char *class)
-{
-	WMPropList *value, *key, *dict;
-	char *buffer;
-
-	if (!AIcon) { /* Unnecessary precaution */
-		init_wdefaults();
-	}
-
-	WMPLSetCaseSensitive(True);
-
-	buffer = wmalloc(strlen(class) + strlen(instance) + 2);
-	sprintf(buffer, "%s.%s", instance, class);
-	key = WMCreatePLString(buffer);
-
-	dict = WMGetFromPLDictionary(w_global.domain.window_attr->dictionary, key);
-
-	if (dict) {
-		value = WMGetFromPLDictionary(dict, AIcon);
-		if (value) {
-			WMRemoveFromPLDictionary(dict, AIcon);
-		}
-		WMRemoveFromPLDictionary(w_global.domain.window_attr->dictionary, key);
-		UpdateDomainFile(w_global.domain.window_attr);
-	}
-
-	wfree(buffer);
-	WMReleasePropList(key);
-	WMPLSetCaseSensitive(False);
-}
-
 /* WARNING: Do not free the value returned by this function!! */
 static char *getString(WMPropList * key, WMPropList * value)
 {
 	if (!WMIsPLString(value)) {
-		wwarning(_("Wrong option format for key \"%s\". Should be %s."), WMGetFromPLString(key), "String");
+		wwarning("Wrong option format for key \"%s\". Should be %s.", WMGetFromPLString(key), "String");
 		return NULL;
 	}
 

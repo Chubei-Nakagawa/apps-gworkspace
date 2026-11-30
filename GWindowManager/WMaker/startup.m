@@ -103,7 +103,7 @@ static int catchXError(Display * dpy, XErrorEvent * error)
 		return 0;
 	}
 	FormatXError(dpy, error, buffer, MAXLINE);
-	wwarning(_("internal X error: %s"), buffer);
+	wwarning("internal X error: %s", buffer);
 	return -1;
 }
 
@@ -557,7 +557,7 @@ void StartUp(Bool defaultScreenOnly)
 	/* initialize defaults stuff */
 	w_global.domain.wmaker = wDefaultsInitDomain("WindowMaker", True);
 	if (!w_global.domain.wmaker->dictionary)
-		wwarning(_("could not read domain \"%s\" from defaults database"), "WindowMaker");
+		wwarning("could not read domain \"%s\" from defaults database", "WindowMaker");
 
 	/* read defaults that don't change until a restart and are
 	 * screen independent */
@@ -565,14 +565,14 @@ void StartUp(Bool defaultScreenOnly)
 
 	/* check sanity of some values */
 	if (wPreferences.icon_size < 16) {
-		wwarning(_("icon size is configured to %i, but it's too small. Using 16 instead"),
+		wwarning("icon size is configured to %i, but it's too small. Using 16 instead",
 			 wPreferences.icon_size);
 		wPreferences.icon_size = 16;
 	}
 
 	w_global.domain.window_attr = wDefaultsInitDomain("WMWindowAttributes", True);
 	if (!w_global.domain.window_attr->dictionary)
-		wwarning(_("could not read domain \"%s\" from defaults database"), "WMWindowAttributes");
+		wwarning("could not read domain \"%s\" from defaults database", "WMWindowAttributes");
 
 	XSetErrorHandler((XErrorHandler) catchXError);
 
@@ -589,23 +589,23 @@ void StartUp(Bool defaultScreenOnly)
 		} else {
 			w_global.xext.randr.supported = 0;
 			if (!rr_ext) {
-				wwarning(_("RandR extension is not available"));
+				wwarning("RandR extension is not available");
 			} else if (!rr_ver) {
-				wwarning(_("RandR version check failed, RandR disabled"));
+				wwarning("RandR version check failed, RandR disabled");
 			} else
-				wwarning(_("RandR version %d.%d found but RandR version >=1.3 required"), rr_major, rr_minor);
+				wwarning("RandR version %d.%d found but RandR version >=1.3 required", rr_major, rr_minor);
 		}
 	}
 
 	w_global.xext.xkb.supported = XkbQueryExtension(dpy, NULL, &w_global.xext.xkb.event_base, NULL, NULL, NULL);
 #ifdef KEEP_XKB_LOCK_STATUS
 	if (wPreferences.modelock && !w_global.xext.xkb.supported) {
-		wwarning(_("XKB is not supported. KbdModeLock is automatically disabled."));
+		wwarning("XKB is not supported. KbdModeLock is automatically disabled.");
 		wPreferences.modelock = 0;
 	}
 #else
 	if (!w_global.xext.xkb.supported)
-		wwarning(_("XKB is not supported."));
+		wwarning("XKB is not supported.");
 #endif
 
 	if (defaultScreenOnly)
@@ -633,13 +633,13 @@ void StartUp(Bool defaultScreenOnly)
 		if (defaultScreenOnly || max == 1) {
 			wScreen[w_global.screen_count] = wScreenInit(DefaultScreen(dpy));
 			if (!wScreen[w_global.screen_count]) {
-				wfatal(_("it seems that there is already a window manager running"));
+				wfatal("it seems that there is already a window manager running");
 				Exit(1);
 			}
 		} else {
 			wScreen[w_global.screen_count] = wScreenInit(j);
 			if (!wScreen[w_global.screen_count]) {
-				wwarning(_("could not manage screen %i"), j);
+				wwarning("could not manage screen %i", j);
 				continue;
 			}
 		}
@@ -672,7 +672,7 @@ void StartUp(Bool defaultScreenOnly)
 	}
 
 	if (w_global.screen_count == 0) {
-		wfatal(_("could not manage any screen"));
+		wfatal("could not manage any screen");
 		Exit(1);
 	}
 

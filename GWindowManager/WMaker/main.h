@@ -26,7 +26,7 @@
 #include "window.h"
 
 void Exit(int status);
-void Restart(char *manager, Bool abortOnFailure);
+void Restart();
 void SetupEnvironment(WScreen *scr);
 void ExecuteShellCommand(WScreen *scr, const char *command);
 Bool RelaunchWindow(WWindow *wwin);
@@ -34,7 +34,6 @@ void wAbort(Bool dumpCore);
 int getWVisualID(int screen);
 void setWVisualID(int screen, int val);
 int initWVisualID(const char *user_str);
-void SetupEnvironment(WScreen * scr);
 
 void print_help();
 void check_defaults(void);

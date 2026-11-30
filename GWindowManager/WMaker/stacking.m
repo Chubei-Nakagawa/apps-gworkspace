@@ -64,7 +64,7 @@ void RemakeStackList(WScreen * scr)
 	int i, c;
 
 	if (!XQueryTree(dpy, scr->root_win, &junkr, &junkp, &windows, &nwindows)) {
-		wwarning(_("could not get window list!!"));
+		wwarning("could not get window list!!");
 		return;
 	} else {
 		WMEmptyBag(scr->stacking_list);
@@ -438,117 +438,6 @@ void AddToStackList(WCoreWindow * frame)
 		WMSetInBag(scr->stacking_list, index, frame);
 	}
 	CommitStacking(scr);
-}
-
-/*
- *----------------------------------------------------------------------
- * MoveInStackListAbove--
- * 	Moves the frame above "next".
- *
- * Returns:
- * 	None
- *
- * Side effects:
- * 	Stacking order may be changed.
- *      Window level for frame may be changed.
- *----------------------------------------------------------------------
- */
-void MoveInStackListAbove(WCoreWindow * next, WCoreWindow * frame)
-{
-	WCoreWindow *tmpw;
-	WScreen *scr = frame->screen_ptr;
-	int index;
-
-	if (!next || frame->stacking->under == next)
-		return;
-
-	if (frame->stacking->window_level != next->stacking->window_level)
-		ChangeStackingLevel(frame, next->stacking->window_level);
-
-	index = frame->stacking->window_level;
-
-	tmpw = WMGetFromBag(scr->stacking_list, index);
-	if (tmpw == frame)
-		WMSetInBag(scr->stacking_list, index, frame->stacking->under);
-	if (frame->stacking->under)
-		frame->stacking->under->stacking->above = frame->stacking->above;
-	if (frame->stacking->above)
-		frame->stacking->above->stacking->under = frame->stacking->under;
-	if (next->stacking->above)
-		next->stacking->above->stacking->under = frame;
-	frame->stacking->under = next;
-	frame->stacking->above = next->stacking->above;
-	next->stacking->above = frame;
-	if (tmpw == next)
-		WMSetInBag(scr->stacking_list, index, frame);
-
-	/* try to optimize things a little */
-	if (frame->stacking->above == NULL) {
-		WCoreWindow *above = NULL;
-		WMBagIterator iter;
-
-		for (above = WMBagIteratorAtIndex(scr->stacking_list, index + 1, &iter);
-		     above != NULL; above = WMBagNext(scr->stacking_list, &iter)) {
-
-			/* can't optimize */
-			while (above->stacking->under)
-				above = above->stacking->under;
-			break;
-		}
-		if (above == NULL) {
-			XRaiseWindow(dpy, frame->window);
-		} else {
-			moveFrameToUnder(above, frame);
-		}
-	} else {
-		moveFrameToUnder(frame->stacking->above, frame);
-	}
-
-	WMPostNotificationName(WMNResetStacking, scr, NULL);
-}
-
-/*
- *----------------------------------------------------------------------
- * MoveInStackListUnder--
- * 	Moves the frame to under "prev".
- *
- * Returns:
- * 	None
- *
- * Side effects:
- * 	Stacking order may be changed.
- *      Window level for frame may be changed.
- *----------------------------------------------------------------------
- */
-void MoveInStackListUnder(WCoreWindow * prev, WCoreWindow * frame)
-{
-	WCoreWindow *tmpw;
-	int index;
-	WScreen *scr = frame->screen_ptr;
-
-	if (!prev || frame->stacking->above == prev)
-		return;
-
-	if (frame->stacking->window_level != prev->stacking->window_level)
-		ChangeStackingLevel(frame, prev->stacking->window_level);
-
-	index = frame->stacking->window_level;
-
-	tmpw = WMGetFromBag(scr->stacking_list, index);
-	if (tmpw == frame)
-		WMSetInBag(scr->stacking_list, index, frame->stacking->under);
-	if (frame->stacking->under)
-		frame->stacking->under->stacking->above = frame->stacking->above;
-	if (frame->stacking->above)
-		frame->stacking->above->stacking->under = frame->stacking->under;
-	if (prev->stacking->under)
-		prev->stacking->under->stacking->above = frame;
-	frame->stacking->above = prev;
-	frame->stacking->under = prev->stacking->under;
-	prev->stacking->under = frame;
-	moveFrameToUnder(prev, frame);
-
-	WMPostNotificationName(WMNResetStacking, scr, NULL);
 }
 
 void RemoveFromStackList(WCoreWindow * frame)

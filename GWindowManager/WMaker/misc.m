@@ -154,7 +154,7 @@ int WMPLGetBool(WMPropList *value)
 			   (strcasecmp(val, "NO") == 0 || strcasecmp(val, "FALSE") == 0)) {
 		return 0;
 	} else {
-		wwarning(_("can't convert \"%s\" to boolean"), val);
+		wwarning("can't convert \"%s\" to boolean", val);
 		return 0;
 	}
 }
@@ -535,13 +535,13 @@ getuserinput(WScreen *scr, const char *line, int *ptr, Bool advanced)
 
     if(advanced)
         rv = wAdvancedInputDialog(scr,
-		title ? _(title):_("Program Arguments"),
-		prompt ? _(prompt):_("Enter command arguments:"),
+		title ? title:"Program Arguments",
+		prompt ? prompt:"Enter command arguments:",
 		name, &ret);
     else
         rv = wInputDialog(scr,
-		title ? _(title):_("Program Arguments"),
-		prompt ? _(prompt):_("Enter command arguments:"),
+		title ? title:"Program Arguments",
+		prompt ? prompt:"Enter command arguments:",
 		&ret);
 
     if(title) wfree(title);
@@ -582,7 +582,7 @@ char *ExpandOptions(WScreen *scr, const char *cmdline)
 	olen = len + 1;
 	out = malloc(olen);
 	if (!out) {
-		wwarning(_("out of memory during expansion of \"%s\""), cmdline);
+		wwarning("out of memory during expansion of \"%s\"", cmdline);
 		return NULL;
 	}
 	*out = 0;
@@ -635,7 +635,7 @@ char *ExpandOptions(WScreen *scr, const char *cmdline)
 					olen += slen;
 					nout = realloc(out, olen);
 					if (!nout) {
-						wwarning(_("out of memory during expansion of '%s' for command \"%s\""), "%w", cmdline);
+						wwarning("out of memory during expansion of '%s' for command \"%s\"", "%w", cmdline);
 						goto error;
 					}
 					out = nout;
@@ -652,7 +652,7 @@ char *ExpandOptions(WScreen *scr, const char *cmdline)
 				olen += slen;
 				nout = realloc(out, olen);
 				if (!nout) {
-					wwarning(_("out of memory during expansion of '%s' for command \"%s\""), "%W", cmdline);
+					wwarning("out of memory during expansion of '%s' for command \"%s\"", "%W", cmdline);
 					goto error;
 				}
 				out = nout;
@@ -669,7 +669,7 @@ char *ExpandOptions(WScreen *scr, const char *cmdline)
 					olen += slen;
 					nout = realloc(out, olen);
 					if (!nout) {
-						wwarning(_("out of memory during expansion of '%s' for command \"%s\""), "%a", cmdline);
+						wwarning("out of memory during expansion of '%s' for command \"%s\"", "%a", cmdline);
 						goto error;
 					}
 					out = nout;
@@ -687,14 +687,14 @@ char *ExpandOptions(WScreen *scr, const char *cmdline)
 					selection = getselection(scr);
 				}
 				if (!selection) {
-					wwarning(_("selection not available"));
+					wwarning("selection not available");
 					goto error;
 				}
 				slen = strlen(selection);
 				olen += slen;
 				nout = realloc(out, olen);
 				if (!nout) {
-					wwarning(_("out of memory during expansion of '%s' for command \"%s\""), "%s", cmdline);
+					wwarning("out of memory during expansion of '%s' for command \"%s\"", "%s", cmdline);
 					goto error;
 				}
 				out = nout;
@@ -743,8 +743,8 @@ void ExecuteExitCommand(WScreen *scr, long quickmode)
 		int r, oldSaveSessionFlag;
 
 		oldSaveSessionFlag = wPreferences.save_session_on_exit;
-		r = wExitDialog(scr, _("Exit"),
-				_("Are you sure you want to quit Window Maker?"), _("Exit"), _("Cancel"), NULL);
+		r = wExitDialog(scr, "Exit",
+				"Are you sure you want to quit Window Maker?", "Exit", "Cancel", NULL);
 
 		if (r == WAPRDefault) {
 			result = R_EXIT;
@@ -787,13 +787,13 @@ void ParseWindowName(WMPropList *value, char **winstance, char **wclass, const c
 	*winstance = *wclass = NULL;
 
 	if (!WMIsPLString(value)) {
-		wwarning(_("bad window name value in %s state info"), where);
+		wwarning("bad window name value in %s state info", where);
 		return;
 	}
 
 	name = WMGetFromPLString(value);
 	if (!name || strlen(name) == 0) {
-		wwarning(_("bad window name value in %s state info"), where);
+		wwarning("bad window name value in %s state info", where);
 		return;
 	}
 
@@ -853,75 +853,6 @@ Bool GetCanonicalShortcutLabel(unsigned int modifiers, KeySym ksym, char *buf, s
 	return True;
 }
 
-char *GetShortcutString(const char *shortcut)
-{
-	char *buffer = NULL;
-	char *k, *tmp, *text;
-
-	tmp = text = wstrdup(shortcut);
-
-	/* get modifiers */
-	while ((k = strchr(text, '+')) != NULL) {
-		int mod;
-		const char *lbl;
-
-		*k = 0;
-		mod = wXModifierFromKey(text);
-		if (mod < 0) {
-			wfree(buffer);
-			return wstrdup("bug");
-		}
-		lbl = wXModifierToShortcutLabel(mod);
-		if (lbl)
-			buffer = wstrappend(buffer, lbl);
-		else
-			buffer = wstrappend(buffer, text);
-		text = k + 1;
-	}
-
-	buffer = wstrappend(buffer, text);
-	wfree(tmp);
-
-	return buffer;
-}
-
-char *GetShortcutKey(WShortKey key)
-{
-	char buf[MAX_SHORTCUT_LENGTH];
-	char *result, *seg;
-	int step;
-
-	if (!GetCanonicalShortcutLabel(key.modifier,
-				       W_KeycodeToKeysym(dpy, key.keycode, 0),
-				       buf, sizeof(buf)))
-		return NULL;
-
-	/* Convert the leader token to its display string */
-	result = GetShortcutString(buf);
-
-	/* Append each chain follower separated by a space */
-	for (step = 0; step < key.chain_length - 1; step++) {
-		char *combined;
-
-		if (key.chain_keycodes[step] == 0)
-			break;
-
-		if (!GetCanonicalShortcutLabel(key.chain_modifiers[step],
-					       W_KeycodeToKeysym(dpy, key.chain_keycodes[step], 0),
-					       buf, sizeof(buf)))
-			break;
-
-		seg = GetShortcutString(buf);
-		combined = wstrconcat(result, " ");
-		wfree(result);
-		result = wstrconcat(combined, seg);
-		wfree(combined);
-		wfree(seg);
-	}
-
-	return result;
-}
-
 void wShortKeyFree(WShortKey *key)
 {
 	if (!key)
@@ -930,61 +861,6 @@ void wShortKeyFree(WShortKey *key)
 	wfree(key->chain_modifiers);
 	wfree(key->chain_keycodes);
 	memset(key, 0, sizeof(*key));
-}
-
-char *EscapeWM_CLASS(const char *name, const char *class)
-{
-	char *ret;
-	char *ename = NULL, *eclass = NULL;
-	int i, j, l;
-
-	if (!name && !class)
-		return NULL;
-
-	if (name) {
-		l = strlen(name);
-		ename = wmalloc(l * 2 + 1);
-		j = 0;
-		for (i = 0; i < l; i++) {
-			if (name[i] == '\\') {
-				ename[j++] = '\\';
-			} else if (name[i] == '.') {
-				ename[j++] = '\\';
-			}
-			ename[j++] = name[i];
-		}
-		ename[j] = 0;
-	}
-	if (class) {
-		l = strlen(class);
-		eclass = wmalloc(l * 2 + 1);
-		j = 0;
-		for (i = 0; i < l; i++) {
-			if (class[i] == '\\') {
-				eclass[j++] = '\\';
-			} else if (class[i] == '.') {
-				eclass[j++] = '\\';
-			}
-			eclass[j++] = class[i];
-		}
-		eclass[j] = 0;
-	}
-
-	if (ename && eclass) {
-		int len = strlen(ename) + strlen(eclass) + 4;
-		ret = wmalloc(len);
-		snprintf(ret, len, "%s.%s", ename, eclass);
-		wfree(ename);
-		wfree(eclass);
-	} else if (ename) {
-		ret = wstrdup(ename);
-		wfree(ename);
-	} else {
-		ret = wstrdup(eclass);
-		wfree(eclass);
-	}
-
-	return ret;
 }
 
 static void UnescapeWM_CLASS(const char *str, char **name, char **class)
@@ -1050,14 +926,14 @@ Bool start_bg_helper(WScreen *scr)
 	int filedes[2];
 
 	if (pipe(filedes) < 0) {
-		werror(_("%s failed, can't set workspace specific background image (%s)"),
+		werror("-%s failed, can't set workspace specific background image (%s)",
 		       "pipe()", strerror(errno));
 		return False;
 	}
 
 	pid_t pid = fork();
 	if (pid < 0) {
-		werror(_("%s failed, can't set workspace specific background image (%s)"),
+		werror("-%s failed, can't set workspace specific background image (%s)",
 		       "fork()", strerror(errno));
 		close(filedes[0]);
 		close(filedes[1]);
@@ -1073,7 +949,7 @@ Bool start_bg_helper(WScreen *scr)
 
 		close(STDIN_FILENO);
 		if (dup2(filedes[0], STDIN_FILENO) < 0) {
-			werror(_("%s failed, can't set workspace specific background image (%s)"),
+			werror("%s failed, can't set workspace specific background image (%s)",
 			       "dup2()", strerror(errno));
 			exit(1);
 		}
@@ -1085,7 +961,7 @@ Bool start_bg_helper(WScreen *scr)
 		else
 			execlp("wmsetbg", "wmsetbg", "-helper", dither, NULL);
 
-		werror(_("could not execute \"%s\": %s"), "wmsetbg", strerror(errno));
+		werror("could not execute \"%s\": %s", "wmsetbg", strerror(errno));
 		exit(1);
 
 	} else {
@@ -1093,7 +969,7 @@ Bool start_bg_helper(WScreen *scr)
 		close(filedes[0]);
 
 		if (fcntl(filedes[1], F_SETFD, FD_CLOEXEC) < 0)
-			wwarning(_("could not set close-on-exec flag for bg_helper's communication file handle (%s)"),
+			wwarning("could not set close-on-exec flag for bg_helper's communication file handle (%s)",
 			         strerror(errno));
 
 		scr->helper_fd = filedes[1];
@@ -1131,7 +1007,7 @@ void SendHelperMessage(WScreen *scr, char type, int workspace, const char *msg)
 		strcpy(&buffer[i], msg);
 
 	if (write(scr->helper_fd, buffer, len + 4) < 0) {
-		werror(_("could not send message to background image helper"));
+		werror("could not send message to background image helper");
 	}
 	wfree(buffer);
 }

@@ -114,28 +114,6 @@ void create_appicon_for_application(WApplication *wapp, WWindow *wwin)
 	}
 }
 
-void unpaint_app_icon(WApplication *wapp)
-{
-	WAppIcon *aicon;
-	WScreen *scr;
-
-	if (!wapp || !wapp->app_icon)
-		return;
-
-	aicon = wapp->app_icon;
-	scr = wapp->main_window_desc->screen_ptr;
-
-	XUnmapWindow(dpy, aicon->icon->core->window);
-
-	/* We want to avoid having it on the list  because otherwise
-	 * there will be a hole when the icons are arranged with
-	 * wArrangeIcons() */
-	remove_from_appicon_list(scr, aicon);
-
-	if (wPreferences.auto_arrange_icons && !aicon->attracted)
-		wArrangeIcons(scr, True);
-}
-
 void paint_app_icon(WApplication *wapp)
 {
 	WIcon *icon;
@@ -186,6 +164,8 @@ void removeAppIconFor(WApplication *wapp)
 	if (wPreferences.auto_arrange_icons)
 		wArrangeIcons(wapp->main_window_desc->screen_ptr, True);
 }
+
+static void appIconMouseDown(WObjDescriptor * desc, XEvent * event);
 
 static WAppIcon *wAppIconCreate(WWindow *leader_win)
 {
@@ -589,21 +569,4 @@ static void remove_from_appicon_list(WScreen *scr, WAppIcon *appicon)
 
 	appicon->prev = NULL;
 	appicon->next = NULL;
-}
-
-/* Return the AppIcon associated with a given (Xlib) Window. */
-WAppIcon *wAppIconFor(Window window)
-{
-	WObjDescriptor *desc;
-
-	if (window == None)
-		return NULL;
-
-	if (XFindContext(dpy, window, w_global.context.client_win, (XPointer *) & desc) == XCNOENT)
-		return NULL;
-
-	if (desc->parent_type == WCLASS_APPICON)
-		return desc->parent;
-
-	return NULL;
 }

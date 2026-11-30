@@ -300,17 +300,6 @@ void wSessionSaveState(WScreen * scr)
 	WMFreeArray(wapp_list);
 }
 
-void wSessionClearState(WScreen * scr)
-{
-	make_keys();
-
-	if (!scr->session_state)
-		return;
-
-	WMRemoveFromPLDictionary(scr->session_state, sApplications);
-	WMRemoveFromPLDictionary(scr->session_state, sWorkspace);
-}
-
 static pid_t execCommand(WScreen *scr, char *command)
 {
 	pid_t pid;

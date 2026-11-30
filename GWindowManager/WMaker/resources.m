@@ -52,7 +52,7 @@ static unsigned long scale_color_component(unsigned short value, unsigned long m
 int wGetColorForColormap(WScreen *scr, Colormap colormap, const char *color_name, XColor *color)
 {
 	if (!XParseColor(dpy, colormap, color_name, color)) {
-		wwarning(_("could not parse color \"%s\""), color_name);
+		wwarning("could not parse color \"%s\"", color_name);
 		return False;
 	}
 
@@ -65,7 +65,7 @@ int wGetColorForColormap(WScreen *scr, Colormap colormap, const char *color_name
 	}
 
 	if (!XAllocColor(dpy, colormap, color)) {
-		wwarning(_("could not allocate color \"%s\""), color_name);
+		wwarning("could not allocate color \"%s\"", color_name);
 		return False;
 	}
 	return True;

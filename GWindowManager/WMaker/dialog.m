@@ -131,7 +131,7 @@ int wExitDialog(WScreen *scr, const char *title, const char *message, const char
 	saveSessionBtn = WMCreateSwitchButton(panel->hbox);
 	WMSetButtonAction(saveSessionBtn, toggleSaveSession, NULL);
 	WMAddBoxSubview(panel->hbox, WMWidgetView(saveSessionBtn), False, True, pwidth / 2, 0, 0);
-	WMSetButtonText(saveSessionBtn, _("Save workspace state"));
+	WMSetButtonText(saveSessionBtn, "Save workspace state");
 	WMSetButtonSelected(saveSessionBtn, wPreferences.save_session_on_exit);
 	WMRealizeWidget(saveSessionBtn);
 	WMMapWidget(saveSessionBtn);
@@ -433,7 +433,7 @@ int wAdvancedInputDialog(WScreen *scr, const char *title, const char *message, c
 
 	filename = HistoryFileName(name);
 	p = wmalloc(sizeof(WMInputPanelWithHistory));
-	p->panel = WMCreateScaledInputPanel(scr->wmscreen, NULL, title, message, *text, _("OK"), _("Cancel"));
+	p->panel = WMCreateScaledInputPanel(scr->wmscreen, NULL, title, message, *text, "OK", "Cancel");
 	p->history = LoadHistory(filename, wPreferences.history_lines);
 	p->histpos = 0;
 	p->prefix = NULL;
@@ -497,7 +497,7 @@ int wInputDialog(WScreen *scr, const char *title, const char *message, char **te
 	WMPoint center;
 	int pwidth, pheight;
 
-	panel = WMCreateScaledInputPanel(scr->wmscreen, NULL, title, message, *text, _("OK"), _("Cancel"));
+	panel = WMCreateScaledInputPanel(scr->wmscreen, NULL, title, message, *text, "OK", "Cancel");
 	pwidth = WMWidgetWidth(panel->win);
 	pheight = WMWidgetHeight(panel->win);
 
@@ -572,7 +572,6 @@ typedef struct IconPanel {
 #endif
 	short done;
 	short result;
-	short preview;
 } IconPanel;
 
 /*
@@ -611,7 +610,7 @@ char *getPrettyOSName(void)
 	if (!fp) {
 		fp = fopen("/usr/lib/os-release", "r");
 		if (!fp) {
-			wwarning(_("no os-release file on the system"));
+			wwarning("no os-release file on the system");
 			return NULL;
 		}
 	}
@@ -765,7 +764,7 @@ int wShowCrashingDialogPanel(int whatSig)
 
 	WMScreen *scr = WMCreateScreen(dpy, screen_no);
 	if (!scr) {
-		werror(_("cannot open connection for crashing dialog panel. Aborting."));
+		werror("cannot open connection for crashing dialog panel. Aborting.");
 		return WMAbort;
 	}
 
@@ -795,7 +794,7 @@ int wShowCrashingDialogPanel(int whatSig)
 	font = WMBoldSystemFontOfSize(scr, 24);
 	WMSetLabelFont(panel->nameL, font);
 	WMReleaseFont(font);
-	WMSetLabelText(panel->nameL, _("Fatal error"));
+	WMSetLabelText(panel->nameL, "Fatal error");
 
 	panel->sepF = WMCreateFrame(panel->win);
 	WMResizeWidget(panel->sepF, PWIDTH + 4, 2);
@@ -805,7 +804,7 @@ int wShowCrashingDialogPanel(int whatSig)
 	WMResizeWidget(panel->noteL, PWIDTH - 20, 40);
 	WMMoveWidget(panel->noteL, 10, 90);
 	WMSetLabelTextAlignment(panel->noteL, WAJustified);
-	snprintf(buf, sizeof(buf), _("Window Maker received signal %i."), whatSig);
+	snprintf(buf, sizeof(buf), "Window Maker received signal %i.", whatSig);
 	WMSetLabelText(panel->noteL, buf);
 
 	panel->note2L = WMCreateLabel(panel->win);
@@ -813,8 +812,8 @@ int wShowCrashingDialogPanel(int whatSig)
 	WMMoveWidget(panel->note2L, 10, 130);
 	WMSetLabelTextAlignment(panel->note2L, WALeft);
 	snprintf(buf, sizeof(buf), /* Comment for the PO file: the %s is an email address */
-	         _(" This fatal error occurred probably due to a bug."
-	           " Please fill the included BUGFORM and report it to %s."),
+	         " This fatal error occurred probably due to a bug."
+	           " Please fill the included BUGFORM and report it to %s.",
 	         PACKAGE_BUGREPORT);
 	WMSetLabelText(panel->note2L, buf);
 	WMSetLabelWraps(panel->note2L, True);
@@ -822,16 +821,16 @@ int wShowCrashingDialogPanel(int whatSig)
 	panel->whatF = WMCreateFrame(panel->win);
 	WMResizeWidget(panel->whatF, PWIDTH - 20, 50);
 	WMMoveWidget(panel->whatF, 10, 240);
-	WMSetFrameTitle(panel->whatF, _("What do you want to do now?"));
+	WMSetFrameTitle(panel->whatF, "What do you want to do now?");
 
 	panel->whatP = WMCreatePopUpButton(panel->whatF);
 	WMResizeWidget(panel->whatP, PWIDTH - 20 - 70, 20);
 	WMMoveWidget(panel->whatP, 35, 20);
 	WMSetPopUpButtonPullsDown(panel->whatP, False);
-	WMSetPopUpButtonText(panel->whatP, _("Select action"));
-	WMAddPopUpButtonItem(panel->whatP, _("Abort and leave a core file"));
-	WMAddPopUpButtonItem(panel->whatP, _("Restart Window Maker"));
-	WMAddPopUpButtonItem(panel->whatP, _("Start alternate window manager"));
+	WMSetPopUpButtonText(panel->whatP, "Select action");
+	WMAddPopUpButtonItem(panel->whatP, "Abort and leave a core file");
+	WMAddPopUpButtonItem(panel->whatP, "Restart Window Maker");
+	WMAddPopUpButtonItem(panel->whatP, "Start alternate window manager");
 	WMSetPopUpButtonAction(panel->whatP, setCrashAction, panel);
 	WMSetPopUpButtonSelectedItem(panel->whatP, WMRestart);
 	panel->action = WMRestart;
@@ -841,7 +840,7 @@ int wShowCrashingDialogPanel(int whatSig)
 	panel->okB = WMCreateCommandButton(panel->win);
 	WMResizeWidget(panel->okB, 80, 26);
 	WMMoveWidget(panel->okB, 205, 309);
-	WMSetButtonText(panel->okB, _("OK"));
+	WMSetButtonText(panel->okB, "OK");
 	WMSetButtonImage(panel->okB, WMGetSystemPixmap(scr, WSIReturnArrow));
 	WMSetButtonAltImage(panel->okB, WMGetSystemPixmap(scr, WSIHighlightedReturnArrow));
 	WMSetButtonImagePosition(panel->okB, WIPRight);

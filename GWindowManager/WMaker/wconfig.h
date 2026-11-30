@@ -330,7 +330,6 @@
 
 #if defined(HAVE_LIBINTL_H) && defined(I18N)
 #include <libintl.h>
-#define _(text) gettext(text)
 /* Use N_() in initializers, it will make xgettext pick
  * the string up for translation
  */
@@ -341,7 +340,6 @@
 #define M_(text) (text)
 #endif
 #else
-#define _(text) (text)
 #define N_(text) (text)
 #define M_(text) (text)
 #endif

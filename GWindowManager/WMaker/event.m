@@ -173,7 +173,7 @@ void DispatchEvent(XEvent * event)
 
 		Shutdown(WSRestartPreparationMode);
 		/* received SIGHUP */
-		Restart(NULL, True);
+		Restart();
 	} else if (WCHECK_STATE(WSTATE_NEED_REREAD)) {
 		WCHANGE_STATE(WSTATE_NORMAL);
 		wDefaultsCheckDomains(NULL);
@@ -306,7 +306,7 @@ static void handle_inotify_events(void)
 	                    buff, sizeof(buff) );
 
 	if (eventQLength < 0) {
-		wwarning(_("read problem when trying to get INotify event: %s"), strerror(errno));
+		wwarning("read problem when trying to get INotify event: %s", strerror(errno));
 		return;
 	}
 
@@ -319,8 +319,8 @@ static void handle_inotify_events(void)
 		 * see inotify.h for event types.
 		 */
 		if (pevent->mask & IN_DELETE_SELF) {
-			wwarning(_("the defaults database has been deleted!"
-				   " Restart Window Maker to create the database" " with the default settings"));
+			wwarning("the defaults database has been deleted!"
+				   " Restart Window Maker to create the database" " with the default settings");
 
 			if (w_global.inotify.fd_event_queue >= 0) {
 				close(w_global.inotify.fd_event_queue);
@@ -328,8 +328,8 @@ static void handle_inotify_events(void)
 			}
 		}
 		if (pevent->mask & IN_UNMOUNT) {
-			wwarning(_("the unit containing the defaults database has"
-				   " been unmounted. Setting --static mode." " Any changes will not be saved."));
+			wwarning("the unit containing the defaults database has"
+				   " been unmounted. Setting --static mode." " Any changes will not be saved.");
 
 			if (w_global.inotify.fd_event_queue >= 0) {
 				close(w_global.inotify.fd_event_queue);
@@ -355,7 +355,7 @@ static void handle_inotify_events(void)
 			if (matched) {
 				/* react to events that indicate a file was created/moved/written */
 				if ((pevent->mask & (IN_MODIFY | IN_CLOSE_WRITE | IN_MOVED_TO | IN_CREATE)) && oneShotFlag == 0) {
-					wwarning(_("Inotify: Reading config files in defaults database."));
+					wwarning("Inotify: Reading config files in defaults database.");
 					wDefaultsCheckDomains(NULL);
 					oneShotFlag = 1;
 				}
@@ -414,9 +414,9 @@ void EventLoop(void)
 			retVal = select(w_global.inotify.fd_event_queue + 1, &rfds, NULL, NULL, &time);
 
 			if (retVal < 0) {	/* an error has occurred */
-				wwarning(_("select failed. The inotify instance will be closed."
+				wwarning("select failed. The inotify instance will be closed."
 					   " Changes to the defaults database will require"
-					   " a restart to take effect."));
+					   " a restart to take effect.");
 				close(w_global.inotify.fd_event_queue);
 				w_global.inotify.fd_event_queue = -1;
 				continue;
@@ -998,10 +998,10 @@ static void handleClientMessage(XEvent * event)
 		strncpy(command, event->xclient.data.b, len);
 
 		if (strncmp(command, "Reconfigure", sizeof("Reconfigure")) == 0) {
-			wwarning(_("Got Reconfigure command"));
+			wwarning("Got Reconfigure command");
 			wDefaultsCheckDomains(NULL);
 		} else {
-			wwarning(_("Got unknown command %s"), command);
+			wwarning("Got unknown command %s", command);
 		}
 
 		wfree(command);
@@ -1833,7 +1833,7 @@ static void dispatchWKBDCommand(int command, WScreen *scr, WWindow *wwin, XEvent
 
 	case WKBD_RUN:
 	{
-		ExecuteInputCommand(scr, _("exec %A(Run, Type command:)"));
+		ExecuteInputCommand(scr, "exec %A(Run, Type command:)");
 		break;
 	}
 
@@ -2352,7 +2352,7 @@ static void handle_selection_clear(XSelectionClearEvent *event)
 	if (event->selection != scr->sn_atom)
 		return;
 
-	wmessage(_("another window manager is replacing us!"));
+	wmessage("another window manager is replacing us!");
 	Shutdown(WSExitMode);
 #else
 	/*

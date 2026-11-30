@@ -22,7 +22,6 @@
 #define WMSESSION_H_
 
 void wSessionSaveState(WScreen *scr);
-void wSessionClearState(WScreen *scr);
 void wSessionRestoreState(WScreen *scr);
 void wSessionRestoreLastWorkspace(WScreen *scr);
 #endif
