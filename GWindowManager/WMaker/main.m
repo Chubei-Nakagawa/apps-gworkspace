@@ -53,8 +53,6 @@
 #include "monitor.h"
 #include "misc.h"
 
-#include <WINGs/WUtil.h>
-
 /****** Global Variables ******/
 struct wmaker_global_variables w_global;
 

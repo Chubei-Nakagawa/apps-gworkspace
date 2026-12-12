@@ -24,7 +24,7 @@
  * returns 0 for failure, in which case argc := 0 and argv := NULL
  * returns 1 for success
  */
-Bool GetCommandForPid(int pid, char ***argv, int *argc)
+BOOL GetCommandForPid(int pid, char ***argv, int *argc)
 {
 	static char buf[_POSIX_ARG_MAX];
 	int fd, i, j;
@@ -43,7 +43,7 @@ Bool GetCommandForPid(int pid, char ***argv, int *argc)
 			break;
 		if (errno == EINTR)
 			continue;
-		return False;
+		return NO;
 	}
 
 	while (1) {
@@ -53,7 +53,7 @@ Bool GetCommandForPid(int pid, char ***argv, int *argc)
 		if (errno == EINTR)
 			continue;
 		close(fd);
-		return False;
+		return NO;
 	}
 	close(fd);
 
@@ -63,7 +63,7 @@ Bool GetCommandForPid(int pid, char ***argv, int *argc)
 			(*argc)++;
 
 	if (*argc == 0)
-		return False;
+		return NO;
 
 	*argv = (char **)wmalloc(sizeof(char *) * (*argc + 1 /* term. null ptr */));
 	(*argv)[0] = buf;
@@ -80,5 +80,5 @@ Bool GetCommandForPid(int pid, char ***argv, int *argc)
 
 	/* the list of arguments must be terminated by a null pointer */
 	(*argv)[j] = NULL;
-	return True;
+	return YES;
 }

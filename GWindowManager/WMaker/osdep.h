@@ -19,7 +19,7 @@
 
 #ifndef WMOSDEP_H_
 #define WMOSDEP_H_
-
-Bool GetCommandForPid(int pid, char ***argv, int *argc);
+#import <Foundation/NSValue.h>
+BOOL GetCommandForPid(int pid, char ***argv, int *argc);
 
 #endif

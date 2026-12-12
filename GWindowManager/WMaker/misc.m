@@ -36,8 +36,6 @@
 
 #include <X11/XKBlib.h>
 
-#include <WINGs/WINGsP.h>
-
 #include "window.h"
 #include "misc.h"
 #include "WindowMaker.h"
