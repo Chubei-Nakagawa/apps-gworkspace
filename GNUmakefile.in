@@ -33,6 +33,7 @@ SUBPROJECTS = FSNode \
 	      DBKit \
 	      Tools \
 	      Operation \
+        GWorkspace/Thumbnailer \
 	      GWindowManager
 
 ifeq ($(BUILD_GWMETADATA),1)

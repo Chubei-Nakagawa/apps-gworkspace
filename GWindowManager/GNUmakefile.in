@@ -9,7 +9,7 @@ VERSION = @PACKAGE_VERSION@
 #
 # subprojects
 #
-SUBPROJECTS = Thumbnailer
+#SUBPROJECTS = Thumbnailer
 
 #
 # MAIN APP
@@ -66,24 +66,24 @@ GWindowManager_OBJC_FILES = main.m \
 GWFunctions.m \
 GWindowManager.m \
 WorkspaceApplication.m \
-Desktop/GWDesktopManager.m \
-Desktop/GWDesktopWindow.m \
-Desktop/GWDesktopView.m \
-Desktop/GWDesktopIcon.m \
-Desktop/Dock/Dock.m \
-Desktop/Dock/DockIcon.m \
-Preferences/PrefController.m \
-Preferences/DefSortOrderPref.m \
-Preferences/IconsPref.m \
-Preferences/OperationPrefs.m \
-Preferences/DesktopPref.m \
-Dialogs/Dialogs.m \
-Dialogs/ExecuteController.m \
-Dialogs/OpenWithController.m \
-Dialogs/RunExternalController.m \
-Dialogs/CompletionField.m \
-Dialogs/StartAppWin.m \
-Thumbnailer/GWThumbnailer.m \
+../GWorkspace/Desktop/GWDesktopManager.m \
+../GWorkspace/Desktop/GWDesktopWindow.m \
+../GWorkspace/Desktop/GWDesktopView.m \
+../GWorkspace/Desktop/GWDesktopIcon.m \
+../GWorkspace/Desktop/Dock/Dock.m \
+../GWorkspace/Desktop/Dock/DockIcon.m \
+../GWorkspace/Preferences/PrefController.m \
+../GWorkspace/Preferences/DefSortOrderPref.m \
+../GWorkspace/Preferences/IconsPref.m \
+../GWorkspace/Preferences/OperationPrefs.m \
+../GWorkspace/Preferences/DesktopPref.m \
+../GWorkspace/Dialogs/Dialogs.m \
+../GWorkspace/Dialogs/ExecuteController.m \
+../GWorkspace/Dialogs/OpenWithController.m \
+../GWorkspace/Dialogs/RunExternalController.m \
+../GWorkspace/Dialogs/CompletionField.m \
+../GWorkspace/Dialogs/StartAppWin.m \
+../GWorkspace/Thumbnailer/GWThumbnailer.m \
 WMaker/actions.m \
 WMaker/appicon.m \
 WMaker/application.m \
